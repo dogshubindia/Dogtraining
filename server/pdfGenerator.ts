@@ -45,6 +45,43 @@ function resolveLocalImagePath(src: string): string | null {
   return null;
 }
 
+const PART_IMAGE_MAP: Record<number, string> = {
+  1: 'salesHero',
+  2: 'training',
+  3: 'vetCare',
+  4: 'nutrition',
+  5: 'grooming',
+  6: 'puppy',
+  7: 'indianBreeds',
+  8: 'training',
+  9: 'seniorBond',
+  10: 'dogBusiness',
+  11: 'vetCare',
+  12: 'ebookMockup',
+};
+
+function drawFramedPdfImage(
+  doc: PDFKit.PDFDocument,
+  imgPath: string | null,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  borderColor = GOLD
+) {
+  if (!imgPath) return false;
+  try {
+    doc.save();
+    doc.rect(x, y, w, h).clip();
+    doc.image(imgPath, x, y, { cover: [w, h], align: 'center', valign: 'center' });
+    doc.restore();
+    doc.save().strokeColor(borderColor).lineWidth(0.8).rect(x, y, w, h).stroke().restore();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function drawRunningHeaderFooter(
   doc: PDFKit.PDFDocument,
   pageNumber: number,
@@ -205,7 +242,8 @@ export async function generateBookPdfBuffer(authorInput?: Partial<AuthorProfile>
     doc.fillColor(NAVY).font('Times-Roman').fontSize(18);
     doc.text(author.name, MARGIN_X, 430, { width: CONTENT_W, align: 'center' });
     doc.fillColor(MUTED).font('Helvetica').fontSize(9.5);
-    doc.text(author.credentials, MARGIN_X + 40, 462, { width: CONTENT_W - 80, align: 'center' });
+    doc.text(author.credentials, MARGIN_X + 40, 456, { width: CONTENT_W - 80, align: 'center' });
+    drawFramedPdfImage(doc, resolveLocalImagePath(BOOK_IMAGES.ebookMockup.src), MARGIN_X + 95, 492, CONTENT_W - 190, 152, GOLD);
     doc.fillColor(INK).font('Helvetica-Bold').fontSize(9);
     doc.text(`${author.publisherName} · ${author.city}`, MARGIN_X, 680, { width: CONTENT_W, align: 'center' });
     doc.fillColor(MUTED).font('Helvetica').fontSize(8.5);
@@ -231,6 +269,8 @@ export async function generateBookPdfBuffer(authorInput?: Partial<AuthorProfile>
     );
     doc.moveDown(0.8);
     doc.text(`Publisher Contact: ${author.email}  ·  ${author.website}`, { width: CONTENT_W });
+    drawFramedPdfImage(doc, resolveLocalImagePath(BOOK_IMAGES.salesHero.src), MARGIN_X, 385, CONTENT_W, 255, GOLD);
+    doc.fillColor(MUTED).font('Times-Italic').fontSize(9).text('Illustrated International Edition — Humane Training, Preventive Health & Lifelong Care.', MARGIN_X, 650, { width: CONTENT_W, align: 'center' });
 
     // -------------------------------------------------------------------------
     // PAGE 4: MEDICAL & ANIMAL WELFARE DISCLAIMER
@@ -367,19 +407,12 @@ export async function generateBookPdfBuffer(authorInput?: Partial<AuthorProfile>
       doc.rect(0, 0, PAGE_W, PAGE_H).fill(NAVY);
       doc.save().strokeColor(GOLD_LIGHT).strokeOpacity(0.35).lineWidth(0.9).rect(32, 32, PAGE_W - 64, PAGE_H - 64).stroke().restore();
 
-      const partImgAsset = part.coverImageId ? BOOK_IMAGES[part.coverImageId] : undefined;
-      if (partImgAsset) {
-        const partImgPath = resolveLocalImagePath(partImgAsset.src);
-        if (partImgPath) {
-          try {
-            doc.image(partImgPath, MARGIN_X + 10, 74, { fit: [CONTENT_W - 20, 260], align: 'center', valign: 'center' });
-          } catch {
-            // Skip image gracefully if unreadable
-          }
-        }
-      }
+      const partImgKey = part.coverImageId ?? PART_IMAGE_MAP[part.id] ?? 'salesHero';
+      const partImgAsset = BOOK_IMAGES[partImgKey] ?? BOOK_IMAGES.salesHero;
+      const partImgPath = resolveLocalImagePath(partImgAsset.src);
+      const drewOpener = drawFramedPdfImage(doc, partImgPath, MARGIN_X + 10, 74, CONTENT_W - 20, 260, GOLD_LIGHT);
 
-      const textStartY = partImgAsset ? 368 : 220;
+      const textStartY = drewOpener ? 368 : 220;
       doc.fillColor(GOLD_LIGHT).font('Helvetica-Bold').fontSize(10);
       doc.text(`PART ${part.numeral}`, MARGIN_X, textStartY, { width: CONTENT_W, align: 'center', characterSpacing: 3 });
 
@@ -426,17 +459,15 @@ export async function generateBookPdfBuffer(authorInput?: Partial<AuthorProfile>
         }
         y += objHeight + 14;
 
-        // Optional inline chapter photograph
-        if (ch.imageId && BOOK_IMAGES[ch.imageId]) {
-          const chAsset = BOOK_IMAGES[ch.imageId];
+        // Inline chapter photograph (uses explicit ch.imageId or Part lead chapter image)
+        const inlineImgKey = ch.imageId ?? (ch === part.chapters[0] ? PART_IMAGE_MAP[part.id] : undefined);
+        if (inlineImgKey && BOOK_IMAGES[inlineImgKey]) {
+          const chAsset = BOOK_IMAGES[inlineImgKey];
           const chPath = resolveLocalImagePath(chAsset.src);
           if (chPath && y < 480) {
-            try {
-              doc.image(chPath, MARGIN_X, y, { width: CONTENT_W * 0.72, height: 175, fit: [CONTENT_W * 0.72, 175] });
-              doc.fillColor(MUTED).font('Times-Italic').fontSize(7.8).text(`${chAsset.figureNumber} — ${chAsset.caption}`, MARGIN_X + CONTENT_W * 0.75, y + 18, { width: CONTENT_W * 0.25, lineGap: 2 });
-              y += 188;
-            } catch {
-              // ignore decode issues
+            if (drawFramedPdfImage(doc, chPath, MARGIN_X, y, CONTENT_W * 0.68, 162, GOLD)) {
+              doc.fillColor(MUTED).font('Times-Italic').fontSize(7.8).text(`${chAsset.figureNumber} — ${chAsset.caption}`, MARGIN_X + CONTENT_W * 0.71, y + 14, { width: CONTENT_W * 0.29, lineGap: 2 });
+              y += 174;
             }
           }
         }
@@ -760,6 +791,8 @@ export async function generateBookPdfBuffer(authorInput?: Partial<AuthorProfile>
     doc.moveDown(1.6);
     doc.fillColor(NAVY).font('Helvetica-Bold').fontSize(9.5).text(`Publisher: ${author.publisherName}`);
     doc.fillColor(MUTED).font('Helvetica').fontSize(9.5).text(`Website: ${author.website}  ·  Email: ${author.email}`);
+    drawFramedPdfImage(doc, resolveLocalImagePath(BOOK_IMAGES.seniorBond.src), MARGIN_X, 396, CONTENT_W, 255, GOLD);
+    doc.fillColor(MUTED).font('Times-Italic').fontSize(9.5).text('Thank you for choosing humane, evidence-based care for every stage of your dog’s life.', MARGIN_X, 666, { width: CONTENT_W, align: 'center' });
 
     // Stamp consistent headers, footers, and exact total page numbers across every buffered page
     const range = doc.bufferedPageRange();
