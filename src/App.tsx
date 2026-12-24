@@ -16,6 +16,7 @@ import { buildBookPageMap, buildIndexEntries } from './utils/bookLogic';
 import { FrontMatterView } from './components/CoverAndFrontMatter';
 import { EditionPlan, SalesLandingView } from './components/SalesLandingView';
 import { CheckoutModal } from './components/CheckoutModal';
+import { LegalDocType, LegalModal } from './components/LegalModal';
 import { TableOfContents } from './components/TableOfContents';
 import { ChapterReader } from './components/ChapterReader';
 import { BreedsExplorer } from './components/BreedsExplorer';
@@ -90,6 +91,7 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<EditionPlan | null>(null);
+  const [legalDoc, setLegalDoc] = useState<LegalDocType | null>(null);
 
   useEffect(() => {
     document.documentElement.lang = state.lang;
@@ -380,28 +382,110 @@ export default function App() {
         )}
       </main>
 
-      {/* Quiet Editorial Footer */}
-      <footer className="no-print mt-12 border-t border-[#DDD1B8] bg-[#FDFBF7]">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-6 lg:px-8 font-sans text-xs text-[#5B6678]">
-          <p>
-            © {state.author.copyrightYear} {state.author.name} · {ui.footer.disclaimerText}
-          </p>
-          <div className="flex flex-wrap items-center gap-4">
-            <button type="button" onClick={() => navigate('front-matter')} className="hover:text-[#0F1F3A] cursor-pointer">
-              {ui.footer.disclaimer}
-            </button>
-            <button type="button" onClick={() => navigate('references')} className="hover:text-[#0F1F3A] cursor-pointer">
-              {ui.footer.references}
-            </button>
-            <button type="button" onClick={() => navigate('glossary')} className="hover:text-[#0F1F3A] cursor-pointer">
-              {ui.footer.glossary}
-            </button>
-            <button type="button" onClick={() => navigate('index')} className="hover:text-[#0F1F3A] cursor-pointer">
-              {ui.footer.index}
-            </button>
-            <button type="button" onClick={() => navigate('author')} className="hover:text-[#0F1F3A] cursor-pointer">
-              {ui.footer.author}
-            </button>
+      {/* 10. Professional Multi-Column Editorial Footer */}
+      <footer className="no-print mt-12 border-t border-[#DDD1B8] bg-[#FDFBF7] pb-20 md:pb-0">
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="sm:col-span-2 lg:col-span-1">
+              <p className="font-display text-xl font-bold text-[#0F1F3A]">
+                {lang === 'hi' ? HINDI_BOOK_META.brandShort : 'Dog Mastery Guide'}
+              </p>
+              <p className="mt-2 font-serif text-xs leading-relaxed text-[#5B6678]">
+                {lang === 'hi'
+                  ? 'DogsHub India द्वारा प्रकाशित मानवीय, विज्ञान-आधारित डॉग प्रशिक्षण, स्वास्थ्य एवं देखभाल मार्गदर्शिका।'
+                  : 'Humane, reward-based dog training, preventive health, nutrition, and care guide published by DogsHub India.'}
+              </p>
+              <a
+                href={`mailto:${state.author.email}`}
+                className="mt-3 inline-block font-sans text-xs font-medium text-[#0F1F3A] underline underline-offset-4 hover:text-[#8F6D2E]"
+              >
+                {state.author.email}
+              </a>
+            </div>
+
+            <div>
+              <p className="font-sans text-xs font-semibold uppercase tracking-wide text-[#0F1F3A]">
+                {lang === 'hi' ? 'पुस्तक' : 'The Guide'}
+              </p>
+              <ul className="mt-3 space-y-2 font-sans text-xs text-[#5B6678]">
+                <li>
+                  <button type="button" onClick={() => navigate('author')} className="hover:text-[#0F1F3A] cursor-pointer">
+                    {lang === 'hi' ? 'हमारे बारे में (About)' : 'About'}
+                  </button>
+                </li>
+                <li>
+                  <button type="button" onClick={() => navigate('toc')} className="hover:text-[#0F1F3A] cursor-pointer">
+                    {ui.nav.contents}
+                  </button>
+                </li>
+                <li>
+                  <button type="button" onClick={() => navigate('breeds')} className="hover:text-[#0F1F3A] cursor-pointer">
+                    {ui.nav.breeds}
+                  </button>
+                </li>
+                <li>
+                  <button type="button" onClick={() => navigate('references')} className="hover:text-[#0F1F3A] cursor-pointer">
+                    {ui.footer.references}
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <p className="font-sans text-xs font-semibold uppercase tracking-wide text-[#0F1F3A]">
+                {lang === 'hi' ? 'सहायता' : 'Support'}
+              </p>
+              <ul className="mt-3 space-y-2 font-sans text-xs text-[#5B6678]">
+                <li>
+                  <button type="button" onClick={() => setLegalDoc('contact')} className="hover:text-[#0F1F3A] cursor-pointer">
+                    {lang === 'hi' ? 'संपर्क (Contact)' : 'Contact'}
+                  </button>
+                </li>
+                <li>
+                  <button type="button" onClick={() => navigate('front-matter')} className="hover:text-[#0F1F3A] cursor-pointer">
+                    {ui.footer.disclaimer}
+                  </button>
+                </li>
+                <li>
+                  <button type="button" onClick={() => navigate('glossary')} className="hover:text-[#0F1F3A] cursor-pointer">
+                    {ui.footer.glossary}
+                  </button>
+                </li>
+                <li>
+                  <button type="button" onClick={() => navigate('index')} className="hover:text-[#0F1F3A] cursor-pointer">
+                    {ui.footer.index}
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <p className="font-sans text-xs font-semibold uppercase tracking-wide text-[#0F1F3A]">
+                {lang === 'hi' ? 'नीतियाँ' : 'Legal'}
+              </p>
+              <ul className="mt-3 space-y-2 font-sans text-xs text-[#5B6678]">
+                <li>
+                  <button type="button" onClick={() => setLegalDoc('privacy')} className="hover:text-[#0F1F3A] cursor-pointer">
+                    {lang === 'hi' ? 'गोपनीयता नीति (Privacy Policy)' : 'Privacy Policy'}
+                  </button>
+                </li>
+                <li>
+                  <button type="button" onClick={() => setLegalDoc('terms')} className="hover:text-[#0F1F3A] cursor-pointer">
+                    {lang === 'hi' ? 'नियम व शर्तें (Terms)' : 'Terms & Conditions'}
+                  </button>
+                </li>
+                <li>
+                  <button type="button" onClick={() => setLegalDoc('refund')} className="hover:text-[#0F1F3A] cursor-pointer">
+                    {lang === 'hi' ? 'रिफ़ंड नीति (Refund Policy)' : 'Refund Policy'}
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-8 border-t border-[#EDE5D4] pt-5 flex flex-wrap items-center justify-between gap-3 font-sans text-xs text-[#5B6678]">
+            <p>© {state.author.copyrightYear} {state.author.name}. {lang === 'hi' ? 'सर्वाधिकार सुरक्षित।' : 'All rights reserved.'}</p>
+            <p>{ui.footer.disclaimerText}</p>
           </div>
         </div>
       </footer>
@@ -420,6 +504,13 @@ export default function App() {
         author={state.author}
         onClose={() => setSelectedPlan(null)}
         onStartReading={() => openChapter(activeChapter.id)}
+      />
+
+      <LegalModal
+        docType={legalDoc}
+        lang={lang}
+        author={state.author}
+        onClose={() => setLegalDoc(null)}
       />
     </div>
   );
