@@ -11,6 +11,7 @@ import {
   RESOURCE_TEMPLATES,
 } from './data/bookAssembly';
 import { AuthorProfile, BookView, ResourceTemplate } from './data/types';
+import { AppLang, HINDI_BOOK_META, UI_LABELS } from './data/hindiI18n';
 import { buildBookPageMap, buildIndexEntries } from './utils/bookLogic';
 import { CoverView, FrontMatterView } from './components/CoverAndFrontMatter';
 import { TableOfContents } from './components/TableOfContents';
@@ -35,6 +36,7 @@ interface PersistedState {
   tableNotes: Record<string, string>;
   author: AuthorProfile;
   lastChapterId: string;
+  lang: AppLang;
 }
 
 function loadInitialState(): PersistedState {
@@ -49,6 +51,7 @@ function loadInitialState(): PersistedState {
         tableNotes: parsed.tableNotes ?? {},
         author: { ...DEFAULT_AUTHOR_PROFILE, ...(parsed.author ?? {}) },
         lastChapterId: parsed.lastChapterId || ALL_CHAPTERS[0].id,
+        lang: parsed.lang === 'hi' ? 'hi' : 'en',
       };
     }
   } catch {
@@ -61,6 +64,7 @@ function loadInitialState(): PersistedState {
     tableNotes: {},
     author: DEFAULT_AUTHOR_PROFILE,
     lastChapterId: ALL_CHAPTERS[0].id,
+    lang: 'en',
   };
 }
 
@@ -72,12 +76,18 @@ export default function App() {
   const [exportOpen, setExportOpen] = useState(false);
 
   useEffect(() => {
+    document.documentElement.lang = state.lang;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, lastChapterId: activeChapterId }));
     } catch {
       // Ignore quota errors gracefully
     }
   }, [state, activeChapterId]);
+
+  const lang = state.lang;
+  const ui = UI_LABELS[lang];
+  const toggleLang = () =>
+    setState((prev) => ({ ...prev, lang: prev.lang === 'en' ? 'hi' : 'en' }));
 
   const manifest = useMemo(
     () => ({
@@ -159,11 +169,11 @@ export default function App() {
   };
 
   const navLinks: Array<{ label: string; target: BookView }> = [
-    { label: 'Contents', target: 'toc' },
-    { label: 'Read Book', target: 'chapter' },
-    { label: 'Breeds A–Z', target: 'breeds' },
-    { label: 'Resources', target: 'resources' },
-    { label: 'Tools', target: 'tools' },
+    { label: ui.nav.contents, target: 'toc' },
+    { label: ui.nav.read, target: 'chapter' },
+    { label: ui.nav.breeds, target: 'breeds' },
+    { label: ui.nav.resources, target: 'resources' },
+    { label: ui.nav.tools, target: 'tools' },
   ];
 
   const progressPct = Math.round((state.completedIds.length / ALL_CHAPTERS.length) * 100);
@@ -172,18 +182,18 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-[#F7F3EA] text-[#1C2331]">
       {/* Strict 3-Zone Top Bar Contract */}
       <header className="no-print sticky top-0 z-40 border-b border-[#DDD1B8] bg-[#FDFBF7]/95 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-8 px-4 py-3.5 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 lg:gap-8 px-4 py-3.5 sm:px-6 lg:px-8">
           {/* Zone 1: Single text element wordmark */}
           <button
             type="button"
             onClick={() => navigate('cover')}
-            className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#0F1F3A] whitespace-nowrap shrink-0 cursor-pointer"
+            className="font-display text-lg sm:text-2xl font-bold tracking-tight text-[#0F1F3A] whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Dog Mastery Guide
+            {lang === 'hi' ? HINDI_BOOK_META.brandShort : 'Dog Mastery Guide'}
           </button>
 
           {/* Zone 2: 5 clean single-line text nav links */}
-          <nav className="hidden md:flex items-center gap-6 font-sans text-sm font-medium text-[#5B6678]" aria-label="Primary">
+          <nav className="hidden md:flex items-center gap-5 lg:gap-6 font-sans text-sm font-medium text-[#5B6678]" aria-label="Primary">
             {navLinks.map((link) => {
               const isActive = view === link.target;
               return (
@@ -203,18 +213,26 @@ export default function App() {
             })}
           </nav>
 
-          {/* Zone 3: 1 primary action (+ mobile menu toggle on small screens) */}
-          <div className="flex items-center gap-3 shrink-0">
+          {/* Zone 3: Language switch + primary action (+ mobile menu toggle) */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <button
               type="button"
-              onClick={() => setExportOpen(true)}
-              className="bg-[#0F1F3A] px-4 py-2 font-sans text-xs font-medium text-[#FDFBF7] transition-colors hover:bg-[#182D50] whitespace-nowrap shrink-0 cursor-pointer"
+              onClick={toggleLang}
+              aria-label={lang === 'en' ? 'Switch language to Hindi' : 'भाषा अंग्रेज़ी में बदलें'}
+              className="border border-[#DDD1B8] bg-white px-2.5 py-2 font-sans text-xs font-semibold text-[#0F1F3A] transition-colors hover:border-[#B48A3E] whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Export PDF
+              {lang === 'en' ? 'हिंदी' : 'EN'}
             </button>
             <button
               type="button"
-              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              onClick={() => setExportOpen(true)}
+              className="bg-[#0F1F3A] px-3 sm:px-4 py-2 font-sans text-xs font-medium text-[#FDFBF7] transition-colors hover:bg-[#182D50] whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {ui.nav.exportPdf}
+            </button>
+            <button
+              type="button"
+              aria-label={mobileMenuOpen ? ui.nav.closeMenu : ui.nav.openMenu}
               onClick={() => setMobileMenuOpen((v) => !v)}
               className="inline-flex md:hidden items-center justify-center border border-[#DDD1B8] p-2 text-[#0F1F3A] cursor-pointer"
             >
@@ -256,6 +274,7 @@ export default function App() {
       <main className="flex-1">
         {view === 'cover' && (
           <CoverView
+            lang={lang}
             author={state.author}
             totalPages={pageMap.totalPages}
             totalChapters={ALL_CHAPTERS.length}
@@ -270,6 +289,7 @@ export default function App() {
 
         {view === 'front-matter' && (
           <FrontMatterView
+            lang={lang}
             author={state.author}
             totalPages={pageMap.totalPages}
             onEditAuthor={() => navigate('author')}
@@ -279,6 +299,7 @@ export default function App() {
 
         {view === 'toc' && (
           <TableOfContents
+            lang={lang}
             parts={BOOK_PARTS}
             partPageLookup={pageMap.partPageLookup}
             chapterPageLookup={pageMap.chapterPageLookup}
@@ -292,6 +313,7 @@ export default function App() {
 
         {view === 'chapter' && (
           <ChapterReader
+            lang={lang}
             part={activePart}
             chapter={activeChapter}
             pageNumber={pageMap.chapterPageLookup[activeChapter.id] ?? 1}
@@ -309,10 +331,11 @@ export default function App() {
           />
         )}
 
-        {view === 'breeds' && <BreedsExplorer breeds={BREED_PROFILES} />}
+        {view === 'breeds' && <BreedsExplorer lang={lang} breeds={BREED_PROFILES} />}
 
         {view === 'resources' && (
           <ResourcesView
+            lang={lang}
             templates={RESOURCE_TEMPLATES}
             faqs={FAQ_ITEMS}
             checkedItems={state.checkedItems}
@@ -323,7 +346,7 @@ export default function App() {
           />
         )}
 
-        {view === 'tools' && <ToolsView />}
+        {view === 'tools' && <ToolsView lang={lang} />}
 
         {view === 'references' && <ReferencesView references={REFERENCES} />}
 
@@ -343,24 +366,23 @@ export default function App() {
       <footer className="no-print mt-12 border-t border-[#DDD1B8] bg-[#FDFBF7]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-6 lg:px-8 font-sans text-xs text-[#5B6678]">
           <p>
-            © {state.author.copyrightYear} {state.author.name} · Educational resource — does not replace veterinary or
-            legal advice.
+            © {state.author.copyrightYear} {state.author.name} · {ui.footer.disclaimerText}
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <button type="button" onClick={() => navigate('front-matter')} className="hover:text-[#0F1F3A] cursor-pointer">
-              Disclaimer
+              {ui.footer.disclaimer}
             </button>
             <button type="button" onClick={() => navigate('references')} className="hover:text-[#0F1F3A] cursor-pointer">
-              References
+              {ui.footer.references}
             </button>
             <button type="button" onClick={() => navigate('glossary')} className="hover:text-[#0F1F3A] cursor-pointer">
-              Glossary
+              {ui.footer.glossary}
             </button>
             <button type="button" onClick={() => navigate('index')} className="hover:text-[#0F1F3A] cursor-pointer">
-              Index
+              {ui.footer.index}
             </button>
             <button type="button" onClick={() => navigate('author')} className="hover:text-[#0F1F3A] cursor-pointer">
-              About Author
+              {ui.footer.author}
             </button>
           </div>
         </div>
@@ -368,6 +390,7 @@ export default function App() {
 
       <ExportModal
         open={exportOpen}
+        lang={lang}
         author={state.author}
         totalPages={pageMap.totalPages}
         onClose={() => setExportOpen(false)}

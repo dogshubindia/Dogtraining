@@ -12,8 +12,17 @@ import {
 import { AuthorProfile, BookPart, ChapterContent, ReferenceItem } from '../data/types';
 import { BOOK_IMAGES } from '../data/images';
 import { BookDiagram } from './BookDiagrams';
+import {
+  AppLang,
+  HINDI_BOOK_META,
+  HINDI_CHAPTER_CONTENT,
+  HINDI_CHAPTER_TITLES,
+  HINDI_PARTS,
+  UI_LABELS,
+} from '../data/hindiI18n';
 
 interface ChapterReaderProps {
+  lang: AppLang;
   part: BookPart;
   chapter: ChapterContent;
   pageNumber: number;
@@ -31,6 +40,7 @@ interface ChapterReaderProps {
 }
 
 export function ChapterReader({
+  lang,
   part,
   chapter,
   pageNumber,
@@ -54,6 +64,25 @@ export function ChapterReader({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [chapter.id]);
 
+  const isHi = lang === 'hi';
+  const ui = UI_LABELS[lang].reader;
+  const hiPart = isHi ? HINDI_PARTS[part.id] : undefined;
+  const hiChapter = isHi ? HINDI_CHAPTER_CONTENT[chapter.chapterNumber] : undefined;
+  const displayTitle = isHi ? HINDI_CHAPTER_TITLES[chapter.chapterNumber] ?? chapter.title : chapter.title;
+  const displaySubtitle = hiChapter?.subtitle ?? chapter.subtitle;
+  const displayObjectives = hiChapter?.learningObjectives ?? chapter.learningObjectives;
+  const displaySections = hiChapter?.sections ?? chapter.sections;
+  const displayStepsTitle = hiChapter?.stepsTitle ?? chapter.stepsTitle ?? ui.stepProtocol;
+  const displaySteps = hiChapter?.steps ?? chapter.steps;
+  const displayExample = hiChapter
+    ? { ...chapter.example, ...hiChapter.example }
+    : chapter.example;
+  const displayTips = hiChapter?.expertTips ?? chapter.expertTips;
+  const displayMistakes = hiChapter?.commonMistakes ?? chapter.commonMistakes;
+  const displaySafety = hiChapter?.safetyPrecautions ?? chapter.safetyPrecautions;
+  const displaySummary = hiChapter?.quickSummary ?? chapter.quickSummary;
+  const displayExercise = hiChapter?.exercise ?? chapter.exercise;
+
   const matchedRefs = references.filter((r) => chapter.referenceIds.includes(r.id));
   const imageAsset = chapter.imageId ? BOOK_IMAGES[chapter.imageId] : undefined;
   const proseClass =
@@ -70,11 +99,11 @@ export function ChapterReader({
             className="inline-flex items-center gap-1.5 font-medium text-[#0F1F3A] hover:underline underline-offset-4 whitespace-nowrap shrink-0 cursor-pointer"
           >
             <List className="h-3.5 w-3.5" aria-hidden="true" />
-            Contents
+            {ui.contents}
           </button>
           <span aria-hidden="true">·</span>
           <span className="truncate">
-            Part {part.numeral}: {part.shortTitle}
+            {isHi ? `भाग ${part.numeral}` : `Part ${part.numeral}`}: {hiPart?.shortTitle ?? part.shortTitle}
           </span>
         </div>
 
@@ -106,7 +135,7 @@ export function ChapterReader({
             }`}
           >
             <Bookmark className="h-3.5 w-3.5" fill={isBookmarked ? 'currentColor' : 'none'} aria-hidden="true" />
-            {isBookmarked ? 'Saved' : 'Save'}
+            {isBookmarked ? ui.saved : ui.save}
           </button>
 
           <button
@@ -119,7 +148,7 @@ export function ChapterReader({
             }`}
           >
             <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-            {isCompleted ? 'Completed' : 'Mark Read'}
+            {isCompleted ? ui.completed : ui.markRead}
           </button>
 
           <button
@@ -129,7 +158,7 @@ export function ChapterReader({
             className="inline-flex items-center gap-1.5 border border-[#DDD1B8] bg-white px-2.5 py-1.5 font-sans text-xs font-medium text-[#354052] hover:border-[#0F1F3A] whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-            Print
+            {ui.print}
           </button>
         </div>
       </div>
@@ -138,30 +167,37 @@ export function ChapterReader({
       <article className="a4-paper-sheet p-6 sm:p-12 lg:p-16">
         {/* Running Publication Header */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EDE5D4] pb-4 font-sans text-[11px] tracking-[0.12em] uppercase text-[#5B6678]">
-          <span>The Complete Dog Mastery Guide</span>
+          <span>{isHi ? HINDI_BOOK_META.title : 'The Complete Dog Mastery Guide'}</span>
           <span>
-            Part {part.numeral} · Chapter {chapter.chapterNumber}
+            {isHi ? `भाग ${part.numeral} · अध्याय ${chapter.chapterNumber}` : `Part ${part.numeral} · Chapter ${chapter.chapterNumber}`}
           </span>
         </div>
 
         {/* Chapter Opener */}
         <header className="mt-8 pb-8 border-b border-[#DDD1B8]">
           <p className="font-sans text-xs font-semibold tracking-[0.16em] uppercase text-[#8F6D2E]">
-            Part {part.numeral}: {part.title} · Pages {pageNumber}–{pageNumber + Math.max(2, chapter.pageCount) - 1}
+            {isHi ? `भाग ${part.numeral}: ${hiPart?.title ?? part.title}` : `Part ${part.numeral}: ${part.title}`} ·{' '}
+            {isHi ? `पृष्ठ ${pageNumber}–${pageNumber + Math.max(2, chapter.pageCount) - 1}` : `Pages ${pageNumber}–${pageNumber + Math.max(2, chapter.pageCount) - 1}`}
           </p>
-          <h1 className="mt-3 font-display text-3xl sm:text-5xl font-semibold leading-[1.08] text-[#0F1F3A]">
-            {chapter.chapterNumber}. {chapter.title}
+          <h1 className="mt-3 font-display text-3xl sm:text-5xl font-semibold leading-[1.12] text-[#0F1F3A]">
+            {chapter.chapterNumber}. {displayTitle}
           </h1>
-          <p className="mt-3 font-serif text-lg italic leading-relaxed text-[#5B6678]">{chapter.subtitle}</p>
+          <p className="mt-3 font-serif text-lg italic leading-relaxed text-[#5B6678]">{displaySubtitle}</p>
         </header>
+
+        {isHi && !hiChapter && (
+          <div className="mt-6 border border-[#E6D3A8] bg-[#FDFBF7] px-5 py-3.5 font-sans text-xs leading-relaxed text-[#8F6D2E]">
+            {ui.hindiSummaryNotice}
+          </div>
+        )}
 
         {/* Learning Objectives */}
         <section className="mt-8 border border-[#E5DCC9] bg-[#FDFBF7] p-6 print-avoid-break">
           <h2 className="font-sans text-[11px] font-semibold tracking-[0.16em] uppercase text-[#8F6D2E]">
-            Learning Objectives
+            {ui.learningObjectives}
           </h2>
           <ul className="mt-3 space-y-2 font-serif text-[15px] text-[#232B3A]">
-            {chapter.learningObjectives.map((obj, idx) => (
+            {displayObjectives.map((obj, idx) => (
               <li key={idx} className="flex items-start gap-2.5">
                 <span className="font-sans text-xs font-semibold text-[#8F6D2E] mt-1 tabular-nums">
                   0{idx + 1}.
@@ -192,24 +228,26 @@ export function ChapterReader({
 
         {/* Core Prose Sections */}
         <div className="mt-8 space-y-8">
-          {chapter.sections.map((section, sIdx) => (
+          {displaySections.map((section, sIdx) => {
+            const origTable = !hiChapter ? chapter.sections[sIdx]?.table : undefined;
+            return (
             <section key={section.heading}>
               <h2 className="font-display text-2xl sm:text-[1.75rem] font-semibold text-[#0F1F3A]">
                 {section.heading}
               </h2>
-              <div className={`${proseClass} mt-3 space-y-4 ${sIdx === 0 ? 'drop-cap' : ''}`}>
+              <div className={`${proseClass} mt-3 space-y-4 ${sIdx === 0 && !isHi ? 'drop-cap' : ''}`}>
                 {section.paragraphs.map((p, pIdx) => (
                   <p key={pIdx}>{p}</p>
                 ))}
               </div>
 
-              {section.table && (
+              {origTable && (
                 <div className="my-6 overflow-x-auto print-avoid-break">
-                  <p className="mb-2 font-sans text-xs font-semibold text-[#0F1F3A]">{section.table.caption}</p>
+                  <p className="mb-2 font-sans text-xs font-semibold text-[#0F1F3A]">{origTable.caption}</p>
                   <table className="w-full border-collapse border border-[#DDD1B8] text-left font-sans text-xs">
                     <thead>
                       <tr className="bg-[#0F1F3A] text-[#FDFBF7]">
-                        {section.table.headers.map((h) => (
+                        {origTable.headers.map((h) => (
                           <th key={h} className="border border-[#182D50] px-3 py-2.5 font-semibold">
                             {h}
                           </th>
@@ -217,7 +255,7 @@ export function ChapterReader({
                       </tr>
                     </thead>
                     <tbody>
-                      {section.table.rows.map((row, rIdx) => (
+                      {origTable.rows.map((row, rIdx) => (
                         <tr key={rIdx} className={rIdx % 2 === 0 ? 'bg-white' : 'bg-[#FDFBF7]'}>
                           {row.map((cell, cIdx) => (
                             <td
@@ -236,7 +274,8 @@ export function ChapterReader({
                 </div>
               )}
             </section>
-          ))}
+            );
+          })}
         </div>
 
         {/* Optional Custom SVG Diagram */}
@@ -244,11 +283,9 @@ export function ChapterReader({
 
         {/* Step-by-Step Protocol */}
         <section className="mt-10 border-t border-[#EDE5D4] pt-8 print-avoid-break">
-          <h2 className="font-display text-2xl font-semibold text-[#0F1F3A]">
-            {chapter.stepsTitle || 'Step-by-Step Action Protocol'}
-          </h2>
+          <h2 className="font-display text-2xl font-semibold text-[#0F1F3A]">{displayStepsTitle}</h2>
           <ol className="mt-4 space-y-3">
-            {chapter.steps.map((step, idx) => (
+            {displaySteps.map((step, idx) => (
               <li key={idx} className="flex items-start gap-3.5 font-serif text-[15px] leading-relaxed text-[#232B3A]">
                 <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center bg-[#0F1F3A] font-sans text-xs font-semibold text-[#FDFBF7] tabular-nums">
                   {idx + 1}
@@ -262,12 +299,12 @@ export function ChapterReader({
         {/* Practical Example / Hypothetical Scenario */}
         <section className="mt-8 border border-[#DDD1B8] bg-[#FDFBF7] p-6 print-avoid-break">
           <p className="font-sans text-[11px] font-semibold tracking-[0.14em] uppercase text-[#8F6D2E]">
-            {chapter.example.label}
+            {displayExample.label}
           </p>
-          <h3 className="mt-1 font-display text-2xl font-semibold text-[#0F1F3A]">{chapter.example.title}</h3>
-          <p className="mt-3 font-serif text-[15px] leading-relaxed text-[#232B3A]">{chapter.example.narrative}</p>
+          <h3 className="mt-1 font-display text-2xl font-semibold text-[#0F1F3A]">{displayExample.title}</h3>
+          <p className="mt-3 font-serif text-[15px] leading-relaxed text-[#232B3A]">{displayExample.narrative}</p>
           <p className="mt-3 border-t border-[#EDE5D4] pt-3 font-sans text-xs font-medium text-[#1F5C44]">
-            Outcome: {chapter.example.outcome}
+            {ui.outcomeLabel}: {displayExample.outcome}
           </p>
         </section>
 
@@ -275,10 +312,10 @@ export function ChapterReader({
         <section className="mt-8 grid gap-6 md:grid-cols-3 print-avoid-break">
           <div className="border-t-2 border-[#B48A3E] pt-3">
             <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.12em] text-[#8F6D2E]">
-              Expert Tips
+              {ui.expertTips}
             </h3>
             <ul className="mt-2.5 space-y-2 font-serif text-sm leading-relaxed text-[#354052]">
-              {chapter.expertTips.map((tip, i) => (
+              {displayTips.map((tip, i) => (
                 <li key={i}>{tip}</li>
               ))}
             </ul>
@@ -286,10 +323,10 @@ export function ChapterReader({
 
           <div className="border-t-2 border-[#0F1F3A] pt-3">
             <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.12em] text-[#0F1F3A]">
-              Common Mistakes
+              {ui.commonMistakes}
             </h3>
             <ul className="mt-2.5 space-y-2 font-serif text-sm leading-relaxed text-[#354052]">
-              {chapter.commonMistakes.map((m, i) => (
+              {displayMistakes.map((m, i) => (
                 <li key={i}>{m}</li>
               ))}
             </ul>
@@ -297,10 +334,10 @@ export function ChapterReader({
 
           <div className="border-t-2 border-[#8E2F2F] pt-3">
             <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.12em] text-[#8E2F2F]">
-              Safety Precautions
+              {ui.safetyPrecautions}
             </h3>
             <ul className="mt-2.5 space-y-2 font-serif text-sm leading-relaxed text-[#354052]">
-              {chapter.safetyPrecautions.map((sp, i) => (
+              {displaySafety.map((sp, i) => (
                 <li key={i}>{sp}</li>
               ))}
             </ul>
@@ -310,20 +347,20 @@ export function ChapterReader({
         {/* Quick Summary */}
         <section className="mt-8 bg-[#0F1F3A] p-6 text-[#FDFBF7] print-avoid-break">
           <p className="font-sans text-[11px] font-semibold tracking-[0.16em] uppercase text-[#E6D3A8]">
-            Quick Summary
+            {ui.quickSummary}
           </p>
-          <p className="mt-2 font-serif text-base leading-relaxed text-[#FDFBF7]/95">{chapter.quickSummary}</p>
+          <p className="mt-2 font-serif text-base leading-relaxed text-[#FDFBF7]/95">{displaySummary}</p>
         </section>
 
         {/* Practical Exercise / Worksheet */}
         <section className="mt-8 border border-[#DDD1B8] bg-white p-6 print-avoid-break">
           <p className="font-sans text-[11px] font-semibold tracking-[0.16em] uppercase text-[#8F6D2E]">
-            Practical Worksheet
+            {ui.practicalWorksheet}
           </p>
-          <h3 className="mt-1 font-display text-2xl font-semibold text-[#0F1F3A]">{chapter.exercise.title}</h3>
-          <p className="mt-2 font-serif text-sm leading-relaxed text-[#354052]">{chapter.exercise.prompt}</p>
+          <h3 className="mt-1 font-display text-2xl font-semibold text-[#0F1F3A]">{displayExercise.title}</h3>
+          <p className="mt-2 font-serif text-sm leading-relaxed text-[#354052]">{displayExercise.prompt}</p>
           <div className="mt-4 space-y-2">
-            {chapter.exercise.checkpoints.map((cp, idx) => {
+            {displayExercise.checkpoints.map((cp, idx) => {
               const checked = !!checkedExercise[idx];
               return (
                 <label
@@ -354,7 +391,7 @@ export function ChapterReader({
         {matchedRefs.length > 0 && (
           <section className="mt-8 border-t border-[#EDE5D4] pt-6">
             <h3 className="font-sans text-[11px] font-semibold tracking-[0.14em] uppercase text-[#5B6678]">
-              Sources Cited in This Chapter
+              {ui.sourcesCited}
             </h3>
             <ul className="mt-3 space-y-2 font-sans text-xs text-[#354052]">
               {matchedRefs.map((ref) => (
@@ -379,9 +416,9 @@ export function ChapterReader({
 
         {/* Running Publication Footer */}
         <footer className="mt-12 flex flex-wrap items-center justify-between gap-2 border-t border-[#DDD1B8] pt-4 font-sans text-[11px] text-[#5B6678]">
-          <span>{author.name} · {author.editionLabel}</span>
+          <span>{author.name} · {isHi ? HINDI_BOOK_META.editionLabel : author.editionLabel}</span>
           <span className="tabular-nums font-medium text-[#0F1F3A]">
-            Page {pageNumber} of {totalPages}
+            {isHi ? `पृष्ठ ${pageNumber} / ${totalPages}` : `Page ${pageNumber} of ${totalPages}`}
           </span>
         </footer>
       </article>
@@ -396,9 +433,10 @@ export function ChapterReader({
           >
             <ArrowLeft className="h-4 w-4 text-[#8F6D2E]" aria-hidden="true" />
             <span>
-              <span className="block font-sans text-[10px] uppercase tracking-wider text-[#5B6678]">Previous</span>
+              <span className="block font-sans text-[10px] uppercase tracking-wider text-[#5B6678]">{ui.previous}</span>
               <span className="font-serif text-sm font-medium text-[#0F1F3A]">
-                {prevChapter.chapterNumber} {prevChapter.title}
+                {prevChapter.chapterNumber}{' '}
+                {isHi ? HINDI_CHAPTER_TITLES[prevChapter.chapterNumber] ?? prevChapter.title : prevChapter.title}
               </span>
             </span>
           </button>
@@ -413,9 +451,10 @@ export function ChapterReader({
             className="inline-flex items-center gap-2 border border-[#0F1F3A] bg-[#0F1F3A] px-4 py-2.5 text-right text-white transition-colors hover:bg-[#182D50] cursor-pointer"
           >
             <span>
-              <span className="block font-sans text-[10px] uppercase tracking-wider text-[#E6D3A8]">Next Chapter</span>
+              <span className="block font-sans text-[10px] uppercase tracking-wider text-[#E6D3A8]">{ui.next}</span>
               <span className="font-serif text-sm font-medium">
-                {nextChapter.chapterNumber} {nextChapter.title}
+                {nextChapter.chapterNumber}{' '}
+                {isHi ? HINDI_CHAPTER_TITLES[nextChapter.chapterNumber] ?? nextChapter.title : nextChapter.title}
               </span>
             </span>
             <ArrowRight className="h-4 w-4 text-[#E6D3A8]" aria-hidden="true" />

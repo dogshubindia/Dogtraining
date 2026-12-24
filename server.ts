@@ -3,7 +3,9 @@ import fs from 'fs';
 import path from 'path';
 import { createServer as createViteServer } from 'vite';
 import { PDF_FILENAME } from './src/data/bookAssembly.ts';
+import { HINDI_BOOK_META } from './src/data/hindiI18n.ts';
 import { generateBookPdfBuffer } from './server/pdfGenerator.ts';
+import { generateHindiPdfBuffer } from './server/hindiPdfGenerator.ts';
 
 async function startServer() {
   const app = express();
@@ -18,9 +20,12 @@ async function startServer() {
   app.post('/api/export-pdf', async (req, res) => {
     try {
       const author = req.body && typeof req.body === 'object' ? req.body.author : undefined;
-      const pdfBuffer = await generateBookPdfBuffer(author);
+      const lang = req.body && typeof req.body === 'object' && req.body.lang === 'hi' ? 'hi' : 'en';
+      const pdfBuffer =
+        lang === 'hi' ? await generateHindiPdfBuffer(author) : await generateBookPdfBuffer(author);
+      const filename = lang === 'hi' ? HINDI_BOOK_META.pdfFilename : PDF_FILENAME;
       res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', `attachment; filename="${PDF_FILENAME}"`);
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
       res.setHeader('Content-Length', String(pdfBuffer.length));
       res.send(pdfBuffer);
     } catch (err) {
@@ -29,11 +34,13 @@ async function startServer() {
     }
   });
 
-  app.get('/api/export-pdf', async (_req, res) => {
+  app.get('/api/export-pdf', async (req, res) => {
     try {
-      const pdfBuffer = await generateBookPdfBuffer();
+      const lang = req.query.lang === 'hi' ? 'hi' : 'en';
+      const pdfBuffer = lang === 'hi' ? await generateHindiPdfBuffer() : await generateBookPdfBuffer();
+      const filename = lang === 'hi' ? HINDI_BOOK_META.pdfFilename : PDF_FILENAME;
       res.setHeader('Content-Type', 'application/pdf');
-      res.setHeader('Content-Disposition', `attachment; filename="${PDF_FILENAME}"`);
+      res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
       res.setHeader('Content-Length', String(pdfBuffer.length));
       res.send(pdfBuffer);
     } catch (err) {

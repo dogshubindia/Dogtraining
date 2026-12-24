@@ -30,6 +30,18 @@
     color: var(--color-ink-900);
   }
 
+  html[lang='hi'] {
+    --font-display: "Noto Serif Devanagari", "Cormorant Garamond", Georgia, serif;
+    --font-serif: "Noto Serif Devanagari", "Source Serif 4", Georgia, serif;
+    --font-sans: "Noto Sans Devanagari", "DM Sans", system-ui, sans-serif;
+    font-family: var(--font-sans);
+  }
+
+  html[lang='hi'] .uppercase,
+  html[lang='hi'] [class*='tracking-'] {
+    letter-spacing: 0.015em;
+  }
+
   h1, h2, h3, .font-display {
     text-wrap: balance;
     font-variant-numeric: lining-nums tabular-nums;

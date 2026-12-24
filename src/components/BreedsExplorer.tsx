@@ -3,8 +3,10 @@ import { Search, Scale, X } from 'lucide-react';
 import { BreedProfile } from '../data/types';
 import { BOOK_IMAGES } from '../data/images';
 import { BookDiagram } from './BookDiagrams';
+import { AppLang, HINDI_BREED_LABELS, UI_LABELS } from '../data/hindiI18n';
 
 interface BreedsExplorerProps {
+  lang: AppLang;
   breeds: BreedProfile[];
 }
 
@@ -18,7 +20,10 @@ const GROUP_FILTERS: Array<'All' | BreedProfile['group']> = [
   'Working & Guarding',
 ];
 
-export function BreedsExplorer({ breeds }: BreedsExplorerProps) {
+export function BreedsExplorer({ lang, breeds }: BreedsExplorerProps) {
+  const ui = UI_LABELS[lang].breeds;
+  const isHi = lang === 'hi';
+  const lbl = (val: string) => (isHi ? HINDI_BREED_LABELS[val] ?? val : val);
   const [groupFilter, setGroupFilter] = useState<'All' | BreedProfile['group']>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [compareIds, setCompareIds] = useState<string[]>(['indian-pariah-dog', 'labrador-retriever', 'mudhol-hound']);
@@ -51,27 +56,26 @@ export function BreedsExplorer({ breeds }: BreedsExplorerProps) {
       <div className="grid items-stretch gap-8 lg:grid-cols-12 border-b border-[#DDD1B8] pb-10">
         <div className="lg:col-span-7 flex flex-col justify-center">
           <p className="font-sans text-[11px] font-semibold tracking-[0.18em] uppercase text-[#8F6D2E]">
-            Part VII Encyclopedia · {breeds.length} Profiled Breeds
+            {ui.eyebrow}
           </p>
           <h1 className="mt-2 font-display text-4xl sm:text-5xl font-semibold text-[#0F1F3A]">
-            Dog Breeds A–Z Atlas
+            {ui.title}
           </h1>
           <p className="mt-3 max-w-2xl font-serif text-base leading-relaxed text-[#354052]">
-            Compare global favorites alongside India’s indigenous heritage hounds and landraces across origin, weight,
-            lifespan, temperament, exercise, grooming, hereditary health risks, training ease, and climate fit.
+            {ui.subtitle}
           </p>
 
           {/* Search & Group Filter */}
           <div className="mt-6 flex flex-wrap gap-3">
             <div className="relative w-full sm:w-72">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6678]" aria-hidden="true" />
-              <label htmlFor="breed-search" className="sr-only">Search dog breeds</label>
+              <label htmlFor="breed-search" className="sr-only">{ui.searchPlaceholder}</label>
               <input
                 id="breed-search"
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search breed, origin, trait..."
+                placeholder={ui.searchPlaceholder}
                 className="w-full border border-[#DDD1B8] bg-white py-2 pl-9 pr-3 font-sans text-sm focus:border-[#0F1F3A] focus:outline-none"
               />
             </div>
@@ -89,7 +93,7 @@ export function BreedsExplorer({ breeds }: BreedsExplorerProps) {
                     : 'bg-[#EDE5D4]/70 text-[#354052] hover:bg-[#EDE5D4]'
                 }`}
               >
-                {grp}
+                {lbl(grp)}
               </button>
             ))}
           </div>
@@ -116,10 +120,10 @@ export function BreedsExplorer({ breeds }: BreedsExplorerProps) {
           <div className="flex items-center gap-2">
             <Scale className="h-4 w-4 text-[#8F6D2E]" aria-hidden="true" />
             <h2 className="font-display text-2xl font-semibold text-[#0F1F3A]">
-              Side-by-Side Comparison ({comparedBreeds.length}/3 Selected)
+              {ui.compareTitle(comparedBreeds.length)}
             </h2>
           </div>
-          <span className="font-sans text-xs text-[#5B6678]">Click “Compare” on any breed card below</span>
+          <span className="font-sans text-xs text-[#5B6678]">{ui.compareHint}</span>
         </div>
 
         {comparedBreeds.length === 0 ? (
@@ -131,7 +135,7 @@ export function BreedsExplorer({ breeds }: BreedsExplorerProps) {
             <table className="w-full border-collapse border border-[#DDD1B8] text-left font-sans text-xs">
               <thead>
                 <tr className="bg-[#0F1F3A] text-white">
-                  <th className="border border-[#182D50] px-3 py-2.5 w-36">Attribute</th>
+                  <th className="border border-[#182D50] px-3 py-2.5 w-36">{ui.attr}</th>
                   {comparedBreeds.map((b) => (
                     <th key={b.id} className="border border-[#182D50] px-3 py-2.5">
                       <div className="flex items-center justify-between gap-2">
@@ -151,14 +155,14 @@ export function BreedsExplorer({ breeds }: BreedsExplorerProps) {
               </thead>
               <tbody>
                 {[
-                  { label: 'Origin', fn: (b: BreedProfile) => b.origin },
-                  { label: 'Weight Range', fn: (b: BreedProfile) => b.weightRangeKg },
-                  { label: 'Average Lifespan', fn: (b: BreedProfile) => b.lifespanYears },
-                  { label: 'Daily Exercise', fn: (b: BreedProfile) => `${b.exerciseMinutesPerDay} min/day` },
-                  { label: 'Grooming Need', fn: (b: BreedProfile) => b.groomingNeeds },
-                  { label: 'Training Level', fn: (b: BreedProfile) => b.trainingDifficulty },
-                  { label: 'Family Fit', fn: (b: BreedProfile) => b.familySuitability },
-                  { label: 'Health Watch', fn: (b: BreedProfile) => b.commonHealthRisks.join(', ') },
+                  { label: ui.origin, fn: (b: BreedProfile) => b.origin },
+                  { label: ui.weight, fn: (b: BreedProfile) => b.weightRangeKg },
+                  { label: ui.lifespan, fn: (b: BreedProfile) => b.lifespanYears },
+                  { label: ui.exercise, fn: (b: BreedProfile) => `${b.exerciseMinutesPerDay} min/day` },
+                  { label: ui.grooming, fn: (b: BreedProfile) => lbl(b.groomingNeeds) },
+                  { label: ui.training, fn: (b: BreedProfile) => lbl(b.trainingDifficulty) },
+                  { label: ui.familyFit, fn: (b: BreedProfile) => lbl(b.familySuitability) },
+                  { label: ui.healthRisks, fn: (b: BreedProfile) => b.commonHealthRisks.join(', ') },
                 ].map((row, idx) => (
                   <tr key={row.label} className={idx % 2 === 0 ? 'bg-white' : 'bg-[#FDFBF7]'}>
                     <td className="border border-[#E5DCC9] px-3 py-2 font-semibold text-[#0F1F3A]">{row.label}</td>
@@ -192,7 +196,7 @@ export function BreedsExplorer({ breeds }: BreedsExplorerProps) {
                 <div className="flex items-start justify-between gap-3 border-b border-[#EDE5D4] pb-3">
                   <div>
                     <p className="font-sans text-[11px] font-medium text-[#8F6D2E]">
-                      {b.group} · {b.origin}
+                      {lbl(b.group)} · {b.origin}
                     </p>
                     <h3 className="mt-0.5 font-display text-2xl font-semibold text-[#0F1F3A]">{b.name}</h3>
                   </div>
@@ -205,7 +209,7 @@ export function BreedsExplorer({ breeds }: BreedsExplorerProps) {
                         : 'border-[#DDD1B8] bg-[#FDFBF7] text-[#354052] hover:border-[#0F1F3A]'
                     }`}
                   >
-                    {isCompared ? 'Comparing' : 'Compare'}
+                    {isCompared ? ui.comparingBtn : ui.compareBtn}
                   </button>
                 </div>
 
@@ -213,44 +217,44 @@ export function BreedsExplorer({ breeds }: BreedsExplorerProps) {
 
                 <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 border-y border-[#F4EFE4] py-3 font-sans text-xs tabular-nums">
                   <div>
-                    <dt className="text-[#5B6678]">Weight</dt>
+                    <dt className="text-[#5B6678]">{ui.weight}</dt>
                     <dd className="font-semibold text-[#0F1F3A]">{b.weightRangeKg}</dd>
                   </div>
                   <div>
-                    <dt className="text-[#5B6678]">Lifespan</dt>
+                    <dt className="text-[#5B6678]">{ui.lifespan}</dt>
                     <dd className="font-semibold text-[#0F1F3A]">{b.lifespanYears}</dd>
                   </div>
                   <div>
-                    <dt className="text-[#5B6678]">Grooming</dt>
-                    <dd className="font-semibold text-[#0F1F3A]">{b.groomingNeeds}</dd>
+                    <dt className="text-[#5B6678]">{ui.grooming}</dt>
+                    <dd className="font-semibold text-[#0F1F3A]">{lbl(b.groomingNeeds)}</dd>
                   </div>
                   <div>
-                    <dt className="text-[#5B6678]">Training</dt>
-                    <dd className="font-semibold text-[#0F1F3A]">{b.trainingDifficulty}</dd>
+                    <dt className="text-[#5B6678]">{ui.training}</dt>
+                    <dd className="font-semibold text-[#0F1F3A]">{lbl(b.trainingDifficulty)}</dd>
                   </div>
                 </dl>
 
                 <div className="mt-3 space-y-1.5 font-sans text-xs text-[#354052] flex-1">
                   <p>
-                    <strong className="text-[#0F1F3A]">Temperament:</strong> {b.temperament.join(', ')}
+                    <strong className="text-[#0F1F3A]">{isHi ? 'स्वभाव:' : 'Temperament:'}</strong> {b.temperament.join(', ')}
                   </p>
                   <p>
-                    <strong className="text-[#0F1F3A]">Exercise:</strong> {b.exerciseRequirement}
+                    <strong className="text-[#0F1F3A]">{ui.exercise}:</strong> {b.exerciseRequirement}
                   </p>
                   <p>
-                    <strong className="text-[#0F1F3A]">Grooming Note:</strong> {b.groomingDetails}
+                    <strong className="text-[#0F1F3A]">{ui.grooming}:</strong> {b.groomingDetails}
                   </p>
                   <p>
-                    <strong className="text-[#0F1F3A]">Health Watch:</strong> {b.commonHealthRisks.join(', ')}
+                    <strong className="text-[#0F1F3A]">{ui.healthRisks}:</strong> {b.commonHealthRisks.join(', ')}
                   </p>
                   <p>
-                    <strong className="text-[#0F1F3A]">Ideal Home:</strong> {b.idealEnvironment} · Family:{' '}
-                    {b.familySuitability}
+                    <strong className="text-[#0F1F3A]">{ui.environment}:</strong> {b.idealEnvironment} · {ui.familyFit}:{' '}
+                    {lbl(b.familySuitability)}
                   </p>
                 </div>
 
                 <p className="mt-4 border-t border-[#EDE5D4] pt-3 font-serif text-xs italic text-[#8F6D2E]">
-                  India &amp; Climate Note: {b.indiaNotes}
+                  {ui.indiaContext}: {b.indiaNotes}
                 </p>
               </article>
             );

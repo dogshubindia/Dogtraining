@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { BookMarked, Check, Search } from 'lucide-react';
 import { BookPart } from '../data/types';
+import { AppLang, HINDI_CHAPTER_TITLES, HINDI_PARTS, UI_LABELS } from '../data/hindiI18n';
 
 interface TableOfContentsProps {
+  lang: AppLang;
   parts: BookPart[];
   partPageLookup: Record<number, number>;
   chapterPageLookup: Record<string, number>;
@@ -14,6 +16,7 @@ interface TableOfContentsProps {
 }
 
 export function TableOfContents({
+  lang,
   parts,
   partPageLookup,
   chapterPageLookup,
@@ -23,6 +26,8 @@ export function TableOfContents({
   onSelectChapter,
   onSelectSection,
 }: TableOfContentsProps) {
+  const ui = UI_LABELS[lang].toc;
+  const isHi = lang === 'hi';
   const [filterText, setFilterText] = useState('');
   const [activePartFilter, setActivePartFilter] = useState<number | 'all'>('all');
   const query = filterText.trim().toLowerCase();
@@ -30,11 +35,14 @@ export function TableOfContents({
   const visibleParts = parts.filter((part) => {
     if (activePartFilter !== 'all' && part.id !== activePartFilter) return false;
     if (!query) return true;
+    const hiPart = HINDI_PARTS[part.id];
     return (
       part.title.toLowerCase().includes(query) ||
+      (hiPart?.title.toLowerCase().includes(query) ?? false) ||
       part.chapters.some(
         (c) =>
           c.title.toLowerCase().includes(query) ||
+          (HINDI_CHAPTER_TITLES[c.chapterNumber]?.toLowerCase().includes(query) ?? false) ||
           c.subtitle.toLowerCase().includes(query) ||
           c.chapterNumber.includes(query)
       )
@@ -46,19 +54,19 @@ export function TableOfContents({
       <div className="a4-paper-sheet p-6 sm:p-12">
         <div className="border-b border-[#DDD1B8] pb-6">
           <p className="font-sans text-[11px] font-semibold tracking-[0.18em] uppercase text-[#8F6D2E]">
-            Clickable Publication Index · {totalPages} Total A4 Pages
+            {ui.eyebrow(totalPages)}
           </p>
           <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
-            <h1 className="font-display text-4xl font-semibold text-[#0F1F3A]">Table of Contents</h1>
+            <h1 className="font-display text-4xl font-semibold text-[#0F1F3A]">{ui.title}</h1>
             <div className="relative w-full sm:w-72">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5B6678]" aria-hidden="true" />
-              <label htmlFor="toc-search" className="sr-only">Filter chapters</label>
+              <label htmlFor="toc-search" className="sr-only">{ui.searchPlaceholder}</label>
               <input
                 id="toc-search"
                 type="search"
                 value={filterText}
                 onChange={(e) => setFilterText(e.target.value)}
-                placeholder="Filter chapters or topics..."
+                placeholder={ui.searchPlaceholder}
                 className="w-full border border-[#DDD1B8] bg-[#FDFBF7] py-2 pl-9 pr-3 font-sans text-sm text-[#1C2331] placeholder:text-[#7B8494] focus:border-[#0F1F3A] focus:outline-none"
               />
             </div>
@@ -75,7 +83,7 @@ export function TableOfContents({
                   : 'bg-[#F4EFE4] text-[#354052] hover:bg-[#EDE5D4]'
               }`}
             >
-              All 12 Parts
+              {ui.allParts}
             </button>
             {parts.map((part) => (
               <button
@@ -98,8 +106,8 @@ export function TableOfContents({
         {activePartFilter === 'all' && !query && (
           <div className="mt-6 grid gap-x-10 gap-y-2 border-b border-[#EDE5D4] pb-6 sm:grid-cols-2">
             {[
-              { label: 'Title Page, Copyright & Legal Disclaimer', page: 'ii–iv', action: () => onSelectSection('front-matter') },
-              { label: 'Dedication & Editorial Foreword', page: 'v–vii', action: () => onSelectSection('front-matter') },
+              { label: ui.front1, page: 'ii–iv', action: () => onSelectSection('front-matter') },
+              { label: ui.front2, page: 'v–vii', action: () => onSelectSection('front-matter') },
             ].map((item, idx) => (
               <button
                 key={item.label}
@@ -120,14 +128,16 @@ export function TableOfContents({
         <div className="mt-8 space-y-10">
           {visibleParts.length === 0 ? (
             <p className="py-12 text-center font-serif text-base italic text-[#5B6678]">
-              No chapters match “{filterText}”. Try searching broader keywords like training, puppy, India, or business.
+              {ui.empty(filterText)}
             </p>
           ) : (
             visibleParts.map((part) => {
+              const hiPart = isHi ? HINDI_PARTS[part.id] : undefined;
               const filteredChapters = query
                 ? part.chapters.filter(
                     (c) =>
                       c.title.toLowerCase().includes(query) ||
+                      (HINDI_CHAPTER_TITLES[c.chapterNumber]?.toLowerCase().includes(query) ?? false) ||
                       c.subtitle.toLowerCase().includes(query) ||
                       c.chapterNumber.includes(query) ||
                       part.title.toLowerCase().includes(query)
@@ -139,23 +149,24 @@ export function TableOfContents({
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <div>
                       <p className="font-sans text-[11px] font-semibold tracking-[0.14em] uppercase text-[#8F6D2E]">
-                        Part {part.numeral}
+                        {ui.partLabel(part.numeral)}
                       </p>
                       <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0F1F3A]">
-                        {part.title}
+                        {hiPart?.title ?? part.title}
                       </h2>
                     </div>
                     <span className="font-sans text-xs tabular-nums text-[#5B6678]">
-                      Starts p. {partPageLookup[part.id]}
+                      {ui.startsPage(partPageLookup[part.id])}
                     </span>
                   </div>
 
-                  <p className="mt-1 font-serif text-sm italic text-[#5B6678]">{part.subtitle}</p>
+                  <p className="mt-1 font-serif text-sm italic text-[#5B6678]">{hiPart?.subtitle ?? part.subtitle}</p>
 
                   <ul className="mt-4 divide-y divide-[#F4EFE4]">
                     {filteredChapters.map((ch) => {
                       const done = completedIds.includes(ch.id);
                       const saved = bookmarkedIds.includes(ch.id);
+                      const displayTitle = isHi ? HINDI_CHAPTER_TITLES[ch.chapterNumber] ?? ch.title : ch.title;
                       return (
                         <li key={ch.id}>
                           <button
@@ -168,7 +179,7 @@ export function TableOfContents({
                                 {ch.chapterNumber}
                               </span>
                               <span className="font-serif text-[15px] text-[#1C2331] group-hover:text-[#0F1F3A] group-hover:underline underline-offset-4 truncate">
-                                {ch.title}
+                                {displayTitle}
                               </span>
                               {done && (
                                 <Check className="h-3.5 w-3.5 text-[#1F5C44] shrink-0 self-center" aria-label="Completed" />
@@ -193,7 +204,7 @@ export function TableOfContents({
                           className="flex w-full items-baseline justify-between gap-4 py-2.5 text-left hover:bg-[#FDFBF7] px-2 -mx-2 cursor-pointer"
                         >
                           <span className="font-sans text-xs font-semibold tracking-wide text-[#0F1F3A] underline-offset-4 hover:underline">
-                            Open Interactive Breeds A–Z Encyclopedia (24 Global &amp; Indian Profiles + Comparison Matrix)
+                            {ui.breedsBanner}
                           </span>
                           <span className="font-sans text-xs tabular-nums text-[#8F6D2E] shrink-0">26 pp</span>
                         </button>
@@ -208,7 +219,7 @@ export function TableOfContents({
                           className="flex w-full items-baseline justify-between gap-4 py-2.5 text-left hover:bg-[#FDFBF7] px-2 -mx-2 cursor-pointer"
                         >
                           <span className="font-sans text-xs font-semibold tracking-wide text-[#0F1F3A] underline-offset-4 hover:underline">
-                            Open 11 Printable Interactive Checklists, Trackers &amp; FAQ Hub
+                            {ui.resourcesBanner}
                           </span>
                           <span className="font-sans text-xs tabular-nums text-[#8F6D2E] shrink-0">13 pp</span>
                         </button>
@@ -225,15 +236,10 @@ export function TableOfContents({
         {activePartFilter === 'all' && !query && (
           <div className="mt-10 border-t border-[#DDD1B8] pt-8">
             <p className="font-sans text-[11px] font-semibold tracking-[0.16em] uppercase text-[#8F6D2E] mb-3">
-              Back Matter &amp; Scholarly Apparatus
+              {ui.backMatterEyebrow}
             </p>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                { label: 'References & Bibliography', note: '20 verified sources', key: 'references' as const },
-                { label: 'Canine Glossary', note: '37 key terms', key: 'glossary' as const },
-                { label: 'Subject Index', note: 'Alphabetical cross-ref', key: 'index' as const },
-                { label: 'About the Author', note: 'Editable profile', key: 'author' as const },
-              ].map((item) => (
+              {ui.backCards.map((item) => (
                 <button
                   key={item.key}
                   type="button"
