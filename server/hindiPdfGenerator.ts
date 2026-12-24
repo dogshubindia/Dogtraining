@@ -43,9 +43,24 @@ const PART_IMAGE_MAP: Record<number, string> = {
   5: 'grooming',
   6: 'puppy',
   7: 'indianBreeds',
+  8: 'behaviorCalm',
+  9: 'rescueDog',
+  10: 'dogBusiness',
+  11: 'firstAidKit',
+  12: 'careJournal',
+};
+
+const CHAPTER_IMAGE_MAP: Record<number, string> = {
+  1: 'canineBodyLanguage',
+  2: 'behaviorCalm',
+  3: 'firstAidKit',
+  4: 'careJournal',
+  5: 'canineBodyLanguage',
+  6: 'seniorBond',
+  7: 'rescueDog',
   8: 'training',
   9: 'seniorBond',
-  10: 'dogBusiness',
+  10: 'careJournal',
   11: 'vetCare',
   12: 'ebookMockup',
 };
@@ -418,8 +433,10 @@ export async function generateHindiPdfBuffer(authorInput?: Partial<AuthorProfile
         });
         y += objH + 12;
 
-        // Editorial Chapter Photograph Plate
-        if (drawFramedImage(doc, partImgPath, MARGIN_X, y, CONTENT_W, 130, GOLD)) {
+        // Editorial Chapter Photograph Plate (distinct from Part Opener)
+        const chImgKey = CHAPTER_IMAGE_MAP[part.id] ?? partImgKey;
+        const chImgPath = resolveLocalPath((BOOK_IMAGES[chImgKey] ?? partImgAsset).src);
+        if (drawFramedImage(doc, chImgPath, MARGIN_X, y, CONTENT_W, 130, GOLD)) {
           y += 140;
         }
 
@@ -577,7 +594,7 @@ export async function generateHindiPdfBuffer(authorInput?: Partial<AuthorProfile
       208,
       { width: CONTENT_W }
     );
-    drawFramedImage(doc, resolveLocalPath(BOOK_IMAGES.salesHero.src), MARGIN_X, 340, CONTENT_W, 270, GOLD);
+    drawFramedImage(doc, resolveLocalPath(BOOK_IMAGES.authorStudio.src), MARGIN_X, 340, CONTENT_W, 270, GOLD);
     doc.fillColor(MUTED).font('DevaSerif').fontSize(10).text(
       'धन्यवाद — आपके और आपके प्यारे साथी के खुशहाल, स्वस्थ जीवन की शुभकामनाएँ।',
       MARGIN_X,

@@ -46,12 +46,25 @@ function loadInitialState(): PersistedState {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<PersistedState>;
+      const loadedAuthor = { ...DEFAULT_AUTHOR_PROFILE, ...(parsed.author ?? {}) };
+      if (loadedAuthor.name === '[Your Author Name / Studio]') {
+        loadedAuthor.name = DEFAULT_AUTHOR_PROFILE.name;
+      }
+      if (loadedAuthor.publisherName === '[Your Imprint / Press Name]') {
+        loadedAuthor.publisherName = DEFAULT_AUTHOR_PROFILE.publisherName;
+      }
+      if (loadedAuthor.email === 'hello@example-dog-guide.com') {
+        loadedAuthor.email = DEFAULT_AUTHOR_PROFILE.email;
+      }
+      if (loadedAuthor.website === 'https://example-dog-guide.com') {
+        loadedAuthor.website = DEFAULT_AUTHOR_PROFILE.website;
+      }
       return {
         completedIds: Array.isArray(parsed.completedIds) ? parsed.completedIds : [],
         bookmarkedIds: Array.isArray(parsed.bookmarkedIds) ? parsed.bookmarkedIds : [],
         checkedItems: parsed.checkedItems ?? {},
         tableNotes: parsed.tableNotes ?? {},
-        author: { ...DEFAULT_AUTHOR_PROFILE, ...(parsed.author ?? {}) },
+        author: loadedAuthor,
         lastChapterId: parsed.lastChapterId || ALL_CHAPTERS[0].id,
         lang: parsed.lang === 'hi' ? 'hi' : 'en',
       };

@@ -19,17 +19,17 @@ export const BOOK_SUBTITLE =
 export const PDF_FILENAME = 'The_Complete_Dog_Mastery_Guide_Premium_Edition.pdf';
 
 export const DEFAULT_AUTHOR_PROFILE: AuthorProfile = {
-  name: '[Your Author Name / Studio]',
-  credentials: 'Certified Canine Educator · Veterinary Research Writer · Pet Business Strategist',
-  bio: 'Edit this profile anytime in the About the Author panel to personalize your publication cover, copyright page, dedication, and exported PDF edition. Written in alignment with humane, reward-based animal welfare and evidence-based preventive veterinary standards.',
+  name: 'DogsHub India',
+  credentials: 'Humane Dog Training · Preventive Care · Indian & Global Breeds',
+  bio: 'Prepared by DogsHub India to make science-backed, reward-based dog training, preventive veterinary care, and balanced nutrition clear and accessible for families across India and worldwide. You can update these author details anytime from the Author panel before exporting.',
   dedication:
     'For every loyal dog who teaches us patience, stillness, and unconditional presence—and for every thoughtful guardian committed to learning a kinder, wiser way to care for them.',
-  publisherName: '[Your Imprint / Press Name]',
-  website: 'https://example-dog-guide.com',
-  email: 'hello@example-dog-guide.com',
+  publisherName: 'DogsHub India Publishing',
+  website: 'https://dogshubindia.github.io/Dogtraining/',
+  email: 'dogshub05@gmail.com',
   editionLabel: 'Premium Illustrated International Edition',
   copyrightYear: '2026',
-  city: 'Bengaluru · International Edition',
+  city: 'India · International Digital Edition',
 };
 
 export const BOOK_PARTS: BookPart[] = [

@@ -53,9 +53,24 @@ const PART_IMAGE_MAP: Record<number, string> = {
   5: 'grooming',
   6: 'puppy',
   7: 'indianBreeds',
+  8: 'behaviorCalm',
+  9: 'rescueDog',
+  10: 'dogBusiness',
+  11: 'firstAidKit',
+  12: 'careJournal',
+};
+
+const CHAPTER_IMAGE_MAP: Record<number, string> = {
+  1: 'canineBodyLanguage',
+  2: 'behaviorCalm',
+  3: 'firstAidKit',
+  4: 'careJournal',
+  5: 'canineBodyLanguage',
+  6: 'seniorBond',
+  7: 'rescueDog',
   8: 'training',
   9: 'seniorBond',
-  10: 'dogBusiness',
+  10: 'careJournal',
   11: 'vetCare',
   12: 'ebookMockup',
 };
@@ -460,7 +475,7 @@ export async function generateBookPdfBuffer(authorInput?: Partial<AuthorProfile>
         y += objHeight + 14;
 
         // Inline chapter photograph (uses explicit ch.imageId or Part lead chapter image)
-        const inlineImgKey = ch.imageId ?? (ch === part.chapters[0] ? PART_IMAGE_MAP[part.id] : undefined);
+        const inlineImgKey = ch.imageId ?? (ch === part.chapters[0] ? CHAPTER_IMAGE_MAP[part.id] : undefined);
         if (inlineImgKey && BOOK_IMAGES[inlineImgKey]) {
           const chAsset = BOOK_IMAGES[inlineImgKey];
           const chPath = resolveLocalImagePath(chAsset.src);
@@ -791,7 +806,7 @@ export async function generateBookPdfBuffer(authorInput?: Partial<AuthorProfile>
     doc.moveDown(1.6);
     doc.fillColor(NAVY).font('Helvetica-Bold').fontSize(9.5).text(`Publisher: ${author.publisherName}`);
     doc.fillColor(MUTED).font('Helvetica').fontSize(9.5).text(`Website: ${author.website}  ·  Email: ${author.email}`);
-    drawFramedPdfImage(doc, resolveLocalImagePath(BOOK_IMAGES.seniorBond.src), MARGIN_X, 396, CONTENT_W, 255, GOLD);
+    drawFramedPdfImage(doc, resolveLocalImagePath(BOOK_IMAGES.authorStudio.src), MARGIN_X, 396, CONTENT_W, 255, GOLD);
     doc.fillColor(MUTED).font('Times-Italic').fontSize(9.5).text('Thank you for choosing humane, evidence-based care for every stage of your dog’s life.', MARGIN_X, 666, { width: CONTENT_W, align: 'center' });
 
     // Stamp consistent headers, footers, and exact total page numbers across every buffered page

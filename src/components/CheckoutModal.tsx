@@ -130,8 +130,8 @@ export function CheckoutModal({ plan, lang, author, onClose, onStartReading }: C
     }
   };
 
-  const includesHindi = plan.id === 'hindi' || plan.id === 'bundle';
-  const includesEnglish = plan.id === 'english' || plan.id === 'bundle';
+  const includesHindi = true;
+  const includesEnglish = true;
 
   return (
     <div
@@ -152,11 +152,11 @@ export function CheckoutModal({ plan, lang, author, onClose, onStartReading }: C
                   ? 'ऑर्डर पुष्टि'
                   : 'Order Confirmed'
                 : isHi
-                  ? 'डिजिटल ऑर्डर'
-                  : 'Digital Order'}
+                  ? 'संपूर्ण डिजिटल संस्करण'
+                  : 'Complete Digital Edition'}
             </p>
             <h2 id="checkout-dialog-title" className="mt-1 font-display text-2xl font-semibold">
-              {receipt ? (isHi ? 'आपकी ई-बुक तैयार है' : 'Your Ebook Is Ready') : plan.name}
+              {receipt ? (isHi ? 'आपकी दोनों PDF तैयार हैं' : 'Both PDFs Are Ready') : plan.name}
             </h2>
           </div>
           <button
@@ -199,7 +199,7 @@ export function CheckoutModal({ plan, lang, author, onClose, onStartReading }: C
 
               <div>
                 <label htmlFor="buyer-email" className="block font-sans text-xs font-semibold text-[#0F1F3A]">
-                  {isHi ? 'ईमेल पता (रसीद व एक्सेस के लिए)' : 'Email Address (for receipt & access)'}
+                  {isHi ? 'ईमेल पता (ऑर्डर रसीद के लिए)' : 'Email Address (for order receipt)'}
                 </label>
                 <input
                   id="buyer-email"
@@ -234,15 +234,15 @@ export function CheckoutModal({ plan, lang, author, onClose, onStartReading }: C
 
               <p className="border border-[#E6D3A8] bg-white px-3.5 py-2.5 font-sans text-xs leading-relaxed text-[#5B6678]">
                 {isHi
-                  ? 'ऑनलाइन पेमेंट गेटवे (UPI / Razorpay) अभी कनेक्ट नहीं है। अभी आगे बढ़ने पर आपका डेमो ऑर्डर सुरक्षित होकर तुरंत प्रीव्यू डाउनलोड खुल जाएगा — कोई कार्ड या पैसे नहीं लिए जा रहे।'
-                  : 'Live UPI / Razorpay payment gateway is not connected yet. Continuing creates a preview order reservation and opens instant PDF access—no card details are requested or charged.'}
+                  ? 'ऑनलाइन UPI / Razorpay भुगतान अभी सेटअप नहीं है। आगे बढ़ने पर आपका ₹199 ऑर्डर संदर्भ सुरक्षित होकर दोनों A4 PDF (अंग्रेज़ी + हिंदी) तुरंत उपलब्ध हो जाएँगी — कोई कार्ड विवरण नहीं लिया जा रहा।'
+                  : 'Live UPI / Razorpay billing is not connected yet. Continuing saves your ₹199 order reference and unlocks both A4 PDFs (English + Hindi) immediately—no card details are requested or charged.'}
               </p>
 
               <button
                 type="submit"
                 className="w-full bg-[#0F1F3A] px-5 py-3 font-sans text-sm font-semibold text-[#FDFBF7] hover:bg-[#182D50] cursor-pointer"
               >
-                {isHi ? `आगे बढ़ें — ₹${plan.priceInr} संस्करण` : `Continue to ${plan.name} — ₹${plan.priceInr}`}
+                {isHi ? `ऑर्डर पुष्टि करें — ₹${plan.priceInr}` : `Confirm Order — ₹${plan.priceInr}`}
               </button>
             </form>
           ) : (
