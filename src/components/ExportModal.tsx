@@ -59,17 +59,30 @@ export function ExportModal({ open, lang, author, totalPages, onClose }: ExportM
     setSuccessMsg(null);
     const filename = targetLang === 'hi' ? HINDI_BOOK_META.pdfFilename : PDF_FILENAME;
     try {
-      const response = await fetch('/api/export-pdf', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ author, lang: targetLang }),
-      });
-
-      if (!response.ok) {
-        throw new Error(`Export server responded with status ${response.status}`);
+      let blob: Blob | null = null;
+      try {
+        const response = await fetch('/api/export-pdf', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ author, lang: targetLang }),
+        });
+        const contentType = response.headers.get('content-type') || '';
+        if (response.ok && contentType.includes('application/pdf')) {
+          blob = await response.blob();
+        }
+      } catch {
+        // Static hosting (e.g. GitHub Pages) has no Express API; fall back below.
       }
 
-      const blob = await response.blob();
+      if (!blob) {
+        const staticResponse = await fetch(`./downloads/${filename}`);
+        const staticType = staticResponse.headers.get('content-type') || '';
+        if (!staticResponse.ok || staticType.includes('text/html')) {
+          throw new Error(`Export server responded with status ${staticResponse.status}`);
+        }
+        blob = await staticResponse.blob();
+      }
+
       triggerDownload(blob, filename);
       setSuccessMsg(`Downloaded ${filename} (${(blob.size / (1024 * 1024)).toFixed(2)} MB)`);
     } catch (err) {
