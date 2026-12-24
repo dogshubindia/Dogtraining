@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, BookOpen, Check, ChevronDown, Download, FileText } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, ChevronDown, Download, FileText, Printer, Smartphone } from 'lucide-react';
 import { AuthorProfile } from '../data/types';
 import { BOOK_IMAGES } from '../data/images';
 import { AppLang, HINDI_BOOK_META, UI_LABELS } from '../data/hindiI18n';
@@ -154,7 +154,6 @@ export function SalesLandingView({
   onOpenFrontMatter,
   onSelectEdition,
 }: SalesLandingViewProps) {
-  const cover = BOOK_IMAGES.cover;
   const ui = UI_LABELS[lang].cover;
   const isHi = lang === 'hi';
   const plans = getEditionPlans(lang, totalPages);
@@ -165,23 +164,50 @@ export function SalesLandingView({
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const salesCopy = isHi
+  const copy = isHi
     ? {
         eyebrow: 'तुरंत डाउनलोड · अंग्रेज़ी + हिंदी A4 ई-बुक',
         headline: 'एक शांत, स्वस्थ और आज्ञाकारी कुत्ता पालने की संपूर्ण गाइड',
         subhead:
-          'पपी ट्रेनिंग, व्यवहार सुधार, टीकाकरण, सही आहार, भारतीय व विदेशी नस्लें और सफल पेट बिज़नेस — बिना डराए या सजा दिए, विज्ञान-आधारित आसान भाषा में।',
-        bullets: [
-          'पॉजिटिव रिवॉर्ड ट्रेनिंग — प्रोंग, चोक या शॉक कॉलर के बिना',
-          'WSAVA पोषण, भारत की गर्मी-मानसून स्वास्थ्य सुरक्षा और प्राथमिक उपचार',
-          'फ़ोन, टैबलेट या घर पर A4 प्रिंट के लिए तुरंत तैयार PDF',
-        ],
+          'पपी ट्रेनिंग, व्यवहार सुधार, टीकाकरण, सही आहार, 24 भारतीय व विदेशी नस्लें और सफल पेट बिज़नेस — बिना डराए या सजा दिए, विज्ञान-आधारित आसान भाषा में।',
         primaryCta: 'ई-बुक खरीदें — ₹499',
         secondaryCta: 'मुफ्त प्रीव्यू पढ़ें',
         trustLine: 'एक बार भुगतान · आजीवन उपयोग · तुरंत PDF डाउनलोड',
-        insideEyebrow: 'पुस्तक के अंदर क्या मिलेगा',
-        insideTitle: '12 संपूर्ण भाग जो पपी से सीनियर डॉग तक हर कदम संभालते हैं',
-        insideSub: 'किसी भी प्लेट पर क्लिक करके संबंधित हिस्सा तुरंत देखें।',
+        mockupEyebrow: 'कहीं भी पढ़ें · कभी भी प्रिंट करें',
+        mockupTitle: 'एक संपूर्ण पुस्तक जो आपके फ़ोन, टैबलेट और घर के प्रिंटर — तीनों पर शानदार दिखती है',
+        mockupBody:
+          'अब अलग-अलग वीडियो और अधूरे ब्लॉग खोजने की ज़रूरत नहीं। इस सचित्र संस्करण में 116 क्लिक करने योग्य अध्याय, उच्च-रिज़ॉल्यूशन फ़ोटो, आरेख, चेकलिस्ट और वैज्ञानिक कैलकुलेटर एक ही जगह व्यवस्थित हैं।',
+        mockupFeatures: [
+          {
+            icon: 'phone',
+            title: 'ऑफ़लाइन फ़ोन व टैबलेट PDF',
+            desc: 'इंटरनेट के बिना कभी भी पढ़ें — सभी बुकमार्क सीधे खुलते हैं।',
+          },
+          {
+            icon: 'print',
+            title: 'घर पर A4 प्रिंट-रेडी',
+            desc: 'पॉटी, टीकाकरण और दैनिक देखभाल की 11 चेकलिस्ट फ्रिज पर लगाएँ।',
+          },
+          {
+            icon: 'check',
+            title: 'अंग्रेज़ी + हिंदी दोनों संस्करण',
+            desc: 'अपने परिवार की भाषा में पढ़ें — सरल, स्पष्ट और व्यावहारिक।',
+          },
+        ],
+        mockupCta: 'अपना संस्करण चुनें',
+        insideEyebrow: 'पुस्तक की सचित्र झलक',
+        insideTitle: 'पपी से लेकर सीनियर डॉग और पेट बिज़नेस तक — सब कुछ एक जगह',
+        insideSub: 'किसी भी अध्याय फ़ोटो पर क्लिक करके तुरंत प्रीव्यू खोलें।',
+        galleryCards: [
+          { img: BOOK_IMAGES.puppy, part: 'भाग VI · पहले 30 दिन', title: 'पपी विकास व घर की तैयारी', action: onStartReading },
+          { img: BOOK_IMAGES.training, part: 'भाग II · 18 अध्याय', title: 'मानवीय रिवॉर्ड ट्रेनिंग', action: onStartReading },
+          { img: BOOK_IMAGES.vetCare, part: 'भाग III · 16 अध्याय', title: 'टीकाकरण व पशु चिकित्सा देखभाल', action: onOpenToc },
+          { img: BOOK_IMAGES.nutrition, part: 'भाग IV · 14 अध्याय', title: 'वैज्ञानिक आहार व पोषण', action: onOpenToc },
+          { img: BOOK_IMAGES.grooming, part: 'भाग V · 10 अध्याय', title: 'तनाव-मुक्त ग्रूमिंग रूटीन', action: onOpenResources },
+          { img: BOOK_IMAGES.indianBreeds, part: 'भाग VII · 24 नस्लें', title: 'भारतीय व विदेशी नस्ल एटलस', action: onOpenBreeds },
+          { img: BOOK_IMAGES.seniorBond, part: 'भाग VI · सीनियर केयर', title: 'वरिष्ठ कुत्तों की आरामदायक देखभाल', action: onOpenToc },
+          { img: BOOK_IMAGES.dogBusiness, part: 'भाग X · उद्यमिता', title: 'सफल डॉग बिज़नेस गाइड', action: onOpenToc },
+        ],
         audienceTitle: 'यह ई-बुक किसके लिए बनी है?',
         audiences: [
           {
@@ -212,7 +238,7 @@ export function SalesLandingView({
           },
           {
             q: 'क्या हिंदी और अंग्रेज़ी दोनों संस्करण अलग-अलग हैं?',
-            a: 'हाँ। अंग्रेज़ी संस्करण में सभी 116 पूरे अध्याय (307 A4 पृष्ठ) हैं। हिंदी संस्करण में सभी 116 अध्यायों के हिंदी शीर्षक, हर भाग से 1 संपूर्ण हिंदी मुख्य अध्याय (कुल 12 विस्तृत अध्याय), भारतीय नस्ल तुलना तालिका और हिंदी दैनिक चेकलिस्ट (45 पृष्ठ) है। सबसे अच्छा विकल्प दोनों का बंडल है।',
+            a: `हाँ। अंग्रेज़ी संस्करण में सभी 116 पूरे अध्याय (${totalPages} A4 पृष्ठ) हैं। हिंदी संस्करण में सभी 116 अध्यायों के हिंदी शीर्षक, हर भाग से 1 संपूर्ण हिंदी मुख्य अध्याय (कुल 12 विस्तृत अध्याय), भारतीय नस्ल तुलना तालिका और हिंदी दैनिक चेकलिस्ट (45 पृष्ठ) है। सबसे अच्छा विकल्प दोनों का बंडल है।`,
           },
           {
             q: 'क्या मैं चेकलिस्ट और अध्यायों का प्रिंट निकाल सकता हूँ?',
@@ -223,8 +249,9 @@ export function SalesLandingView({
             a: 'नहीं। यह एक विश्वसनीय शैक्षिक मार्गदर्शिका है। किसी भी गंभीर बीमारी, चोट या दवा के निर्णय के लिए हमेशा लाइसेंसशुदा पशु चिकित्सक से परामर्श लें।',
           },
         ],
-        finalHeadline: 'आज से अपने कुत्ते के साथ बेहतर समझ और भरोसा शुरू करें',
-        finalSub: 'तुरंत डाउनलोड करें, मुफ्त प्रीव्यू पढ़ें या पूरी विषय-सूची देखें।',
+        finalEyebrow: 'आज ही शुरुआत करें',
+        finalHeadline: 'अपने कुत्ते के साथ बेहतर समझ और भरोसा आज से शुरू करें',
+        finalSub: 'तुरंत PDF डाउनलोड करें या ब्राउज़र में मुफ्त प्रीव्यू पढ़कर देखें।',
         finalCta: 'संस्करण चुनें — ₹299 से शुरू',
         finalNote: '100% डिजिटल डिलीवरी · बिना सब्सक्रिप्शन शुल्क',
       }
@@ -232,18 +259,45 @@ export function SalesLandingView({
         eyebrow: 'Instant Digital Download · English + Hindi A4 Ebook',
         headline: 'Raise a Calm, Healthy, Well-Trained Dog Without Guesswork',
         subhead:
-          'Step-by-step reward-based training, preventive vet care, WSAVA-guided nutrition, 24 Indian and global breed profiles, and a complete pet business playbook—in one clear manual.',
-        bullets: [
-          'Humane, force-free training with zero prong, choke, or shock collars',
-          'Practical care tuned for both global standards and Indian climates',
-          'Ready for phone, tablet, laptop, or crisp A4 home printing',
-        ],
+          'Reward-based training, preventive vet care, WSAVA-guided nutrition, 24 Indian and global breed profiles, and a complete pet business playbook—in one illustrated manual.',
         primaryCta: 'Get the Ebook — ₹499',
         secondaryCta: 'Read Free Preview',
         trustLine: 'One-time purchase · Lifetime access · Instant PDF download',
-        insideEyebrow: 'Inside the Publication',
-        insideTitle: '12 Complete Parts Covering Puppyhood Through Senior Care',
-        insideSub: 'Select any visual plate below to preview the matching section inside the interactive reader.',
+        mockupEyebrow: 'Read Anywhere · Print Anytime',
+        mockupTitle: 'Designed to Look Extraordinary on Your Phone, Tablet, and Home Printer',
+        mockupBody:
+          'Stop piecing together conflicting advice from short clips and forums. Everything is organized inside one calm, richly illustrated publication with clickable bookmarks, diagrams, printable checklists, and live calculators.',
+        mockupFeatures: [
+          {
+            icon: 'phone',
+            title: 'Offline Phone & Tablet PDFs',
+            desc: 'Instant navigation with 116 clickable TOC links and bookmarks.',
+          },
+          {
+            icon: 'print',
+            title: 'Print-Ready A4 Format',
+            desc: 'Print potty, vaccination, and daily care sheets straight for your fridge.',
+          },
+          {
+            icon: 'check',
+            title: 'English + Hindi Included',
+            desc: 'Clear, accessible guidance tailored for both global and Indian homes.',
+          },
+        ],
+        mockupCta: 'Choose Your Edition',
+        insideEyebrow: 'Visual Preview Inside the Book',
+        insideTitle: 'From Puppyhood to Senior Care & Ethical Pet Business',
+        insideSub: 'Click any photography plate below to jump straight into the preview.',
+        galleryCards: [
+          { img: BOOK_IMAGES.puppy, part: 'Part VI · First 30 Days', title: 'Puppy Development & Setup', action: onStartReading },
+          { img: BOOK_IMAGES.training, part: 'Part II · 18 Chapters', title: 'Positive Reinforcement Training', action: onStartReading },
+          { img: BOOK_IMAGES.vetCare, part: 'Part III · 16 Chapters', title: 'Vet Care & Vaccination', action: onOpenToc },
+          { img: BOOK_IMAGES.nutrition, part: 'Part IV · 14 Chapters', title: 'Clinical Nutrition & Diet', action: onOpenToc },
+          { img: BOOK_IMAGES.grooming, part: 'Part V · 10 Chapters', title: 'Cooperative Grooming', action: onOpenResources },
+          { img: BOOK_IMAGES.indianBreeds, part: 'Part VII · 24 Profiles', title: 'Global & Indian Breeds', action: onOpenBreeds },
+          { img: BOOK_IMAGES.seniorBond, part: 'Part VI · Senior Years', title: 'Comfort & Mobility Care', action: onOpenToc },
+          { img: BOOK_IMAGES.dogBusiness, part: 'Part X · Entrepreneurship', title: 'Building a Dog Business', action: onOpenToc },
+        ],
         audienceTitle: 'Who This Guide Is Written For',
         audiences: [
           {
@@ -285,229 +339,289 @@ export function SalesLandingView({
             a: 'No. This guide is strictly educational and does not replace veterinary diagnosis, prescriptions, or legal/tax advice. Always consult a licensed veterinarian for illness or injury.',
           },
         ],
+        finalEyebrow: 'Start Today',
         finalHeadline: 'Give Your Dog Clear Training, Better Nutrition & Safer Care',
         finalSub: 'Pick your digital edition now or explore the interactive preview first.',
         finalCta: 'Choose Edition — From ₹299',
         finalNote: 'One-time digital purchase · Zero recurring fees',
       };
 
-  const plates = [
-    { img: BOOK_IMAGES.training, ...ui.plates[0], onClick: onStartReading },
-    { img: BOOK_IMAGES.nutrition, ...ui.plates[1], onClick: onOpenToc },
-    { img: BOOK_IMAGES.grooming, ...ui.plates[2], onClick: onOpenResources },
-    { img: BOOK_IMAGES.indianBreeds, ...ui.plates[3], onClick: onOpenBreeds },
-  ];
-
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
-      {/* Band 1: Conversion-Focused Editorial Hero */}
-      <section className="grid items-stretch gap-10 lg:grid-cols-12">
-        {/* Left: Luxury Book Cover Plate */}
-        <div className="lg:col-span-5 flex flex-col">
-          <div className="relative overflow-hidden bg-[#0F1F3A] border border-[#233E68] shadow-[0_32px_70px_-28px_rgba(15,31,58,0.5)] flex-1 flex flex-col">
-            <div className="pointer-events-none absolute inset-4 border border-[#C9A35B]/45 z-10" />
-            <div className="relative flex-1 min-h-[430px]">
-              <img
-                src={cover.src}
-                alt={cover.alt}
-                referrerPolicy="no-referrer"
-                className="h-full w-full object-cover object-top"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0A1529] via-[#0A1529]/35 to-[#0A1529]/55" />
+    <div>
+      {/* Band 1: Cinematic Full-Bleed Lifestyle Hero with Floating Book Cover */}
+      <section className="relative overflow-hidden bg-[#0A1529] text-[#FDFBF7]">
+        <img
+          src={BOOK_IMAGES.salesHero.src}
+          alt={BOOK_IMAGES.salesHero.alt}
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 h-full w-full object-cover object-center opacity-55"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#0A1529]/95 via-[#0A1529]/80 to-[#0A1529]/45"
+        />
 
-              <div className="absolute inset-0 z-20 flex flex-col justify-between p-9 text-center">
-                <div>
-                  <p className="font-sans text-[10px] font-semibold tracking-[0.12em] sm:tracking-[0.2em] uppercase text-[#E6D3A8]">
-                    {isHi ? HINDI_BOOK_META.editionLabel : author.editionLabel}
-                  </p>
-                  <div className="mx-auto mt-3 h-px w-12 bg-[#C9A35B]/70" />
-                </div>
+        <div className="relative mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+          <div className="grid items-center gap-12 lg:grid-cols-12">
+            {/* Left Hero Copy */}
+            <div className="lg:col-span-7">
+              <p className="font-sans text-xs font-semibold tracking-[0.16em] uppercase text-[#E6D3A8]">
+                {copy.eyebrow}
+              </p>
 
-                <div>
-                  <p className="font-display text-4xl sm:text-[2.65rem] font-semibold leading-[1.08] tracking-tight text-[#FDFBF7]">
-                    {isHi ? HINDI_BOOK_META.titleLine1 : 'The Complete'}
-                    <br />
-                    {isHi ? HINDI_BOOK_META.titleLine2 : 'Dog Mastery Guide'}
-                  </p>
-                  <p className="mx-auto mt-3 max-w-xs font-serif text-xs italic leading-relaxed text-[#E6D3A8]">
-                    {isHi ? HINDI_BOOK_META.jacketTagline1 : 'Training · Health · Nutrition · Grooming'}
-                    <br />
-                    {isHi ? HINDI_BOOK_META.jacketTagline2 : 'Behavior · Breeds · Business'}
-                  </p>
-                  <div className="mx-auto mt-5 h-px w-16 bg-[#C9A35B]/70" />
-                  <p className="mt-3 font-sans text-xs tracking-[0.14em] uppercase text-[#F7F3EA]/90">
-                    {author.name}
-                  </p>
+              <h1 className="mt-4 font-display text-4xl sm:text-5xl lg:text-[3.6rem] font-semibold leading-[1.08] text-white">
+                {copy.headline}
+              </h1>
+
+              <p className="mt-5 max-w-xl font-serif text-base sm:text-lg leading-[1.68] text-[#F7F3EA]/90">
+                {copy.subhead}
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                <button
+                  type="button"
+                  onClick={scrollToBuy}
+                  className="inline-flex items-center gap-2 bg-[#C9A35B] px-7 py-3.5 font-sans text-sm font-semibold text-[#0A1529] transition-colors hover:bg-[#E6D3A8] whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  {copy.primaryCta}
+                </button>
+                <button
+                  type="button"
+                  onClick={onStartReading}
+                  className="inline-flex items-center gap-2 border border-[#E6D3A8]/60 bg-[#0A1529]/55 px-6 py-3.5 font-sans text-sm font-medium text-[#FDFBF7] transition-colors hover:bg-[#FDFBF7]/15 whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <BookOpen className="h-4 w-4" aria-hidden="true" />
+                  {copy.secondaryCta}
+                </button>
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-sans text-[#E6D3A8]">
+                <span>{copy.trustLine}</span>
+                <span aria-hidden="true" className="hidden sm:inline">·</span>
+                <button
+                  type="button"
+                  onClick={onOpenFrontMatter}
+                  className="inline-flex items-center gap-1 text-[#E6D3A8] hover:text-white underline-offset-4 hover:underline cursor-pointer"
+                >
+                  <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                  {ui.frontMatter}
+                </button>
+                {completedCount > 0 && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="tabular-nums text-[#E6D3A8]">
+                      {ui.progress(completedCount, totalChapters)}
+                    </span>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Right: Hardcover Book Plate */}
+            <div className="lg:col-span-5 flex justify-center lg:justify-end">
+              <div className="relative w-full max-w-[330px] overflow-hidden bg-[#0F1F3A] border border-[#C9A35B]/55 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.75)]">
+                <div className="pointer-events-none absolute inset-3 border border-[#C9A35B]/45 z-10" />
+                <div className="relative aspect-[3/4]">
+                  <img
+                    src={BOOK_IMAGES.cover.src}
+                    alt={BOOK_IMAGES.cover.alt}
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover object-top"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0A1529] via-[#0A1529]/30 to-[#0A1529]/55" />
+                  <div className="absolute inset-0 z-20 flex flex-col justify-between p-7 text-center">
+                    <div>
+                      <p className="font-sans text-[9px] font-semibold tracking-[0.14em] uppercase text-[#E6D3A8]">
+                        {isHi ? HINDI_BOOK_META.editionLabel : author.editionLabel}
+                      </p>
+                      <div className="mx-auto mt-2.5 h-px w-10 bg-[#C9A35B]/70" />
+                    </div>
+                    <div>
+                      <p className="font-display text-3xl font-semibold leading-[1.08] text-[#FDFBF7]">
+                        {isHi ? HINDI_BOOK_META.titleLine1 : 'The Complete'}
+                        <br />
+                        {isHi ? HINDI_BOOK_META.titleLine2 : 'Dog Mastery Guide'}
+                      </p>
+                      <p className="mx-auto mt-2.5 font-serif text-[11px] italic leading-relaxed text-[#E6D3A8]">
+                        {isHi ? HINDI_BOOK_META.jacketTagline1 : 'Training · Health · Nutrition · Grooming'}
+                        <br />
+                        {isHi ? HINDI_BOOK_META.jacketTagline2 : 'Behavior · Breeds · Business'}
+                      </p>
+                      <div className="mx-auto mt-4 h-px w-12 bg-[#C9A35B]/70" />
+                      <p className="mt-2.5 font-sans text-[10px] tracking-[0.14em] uppercase text-[#F7F3EA]/90">
+                        {author.name}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-
-        {/* Right: Sales Proposition & Clear Single Primary CTA */}
-        <div className="lg:col-span-7 flex flex-col justify-center py-2 lg:pl-4">
-          <p className="font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[#8F6D2E]">
-            {salesCopy.eyebrow}
-          </p>
-
-          <h1 className="mt-4 font-display text-4xl sm:text-5xl lg:text-[3.35rem] font-semibold leading-[1.1] text-[#0F1F3A]">
-            {salesCopy.headline}
-          </h1>
-
-          <p className="mt-5 max-w-2xl font-serif text-base sm:text-lg leading-[1.7] text-[#354052]">
-            {salesCopy.subhead}
-          </p>
-
-          <ul className="mt-6 space-y-2.5 font-sans text-sm text-[#232B3A]">
-            {salesCopy.bullets.map((line) => (
-              <li key={line} className="flex items-start gap-2.5">
-                <Check className="h-4 w-4 shrink-0 text-[#8F6D2E] mt-0.5" aria-hidden="true" />
-                <span>{line}</span>
-              </li>
-            ))}
-          </ul>
-
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={scrollToBuy}
-              className="inline-flex items-center gap-2 bg-[#0F1F3A] px-7 py-3.5 font-sans text-sm font-semibold text-[#FDFBF7] transition-colors hover:bg-[#182D50] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B48A3E] whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Download className="h-4 w-4" aria-hidden="true" />
-              {salesCopy.primaryCta}
-            </button>
-            <button
-              type="button"
-              onClick={onStartReading}
-              className="inline-flex items-center gap-2 border border-[#B48A3E] bg-[#FDFBF7] px-5 py-3.5 font-sans text-sm font-medium text-[#0F1F3A] transition-colors hover:bg-[#EDE5D4] whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <BookOpen className="h-4 w-4" aria-hidden="true" />
-              {salesCopy.secondaryCta}
-            </button>
-            <button
-              type="button"
-              onClick={onOpenToc}
-              className="inline-flex items-center gap-1.5 px-2 py-3 font-sans text-sm font-medium text-[#354052] underline-offset-4 hover:text-[#0F1F3A] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              {ui.toc}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
-
-          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-sans text-[#5B6678]">
-            <span>{salesCopy.trustLine}</span>
-            <span aria-hidden="true">·</span>
-            <button
-              type="button"
-              onClick={onOpenFrontMatter}
-              className="inline-flex items-center gap-1 hover:text-[#0F1F3A] underline-offset-4 hover:underline cursor-pointer"
-            >
-              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-              {ui.frontMatter}
-            </button>
-            {completedCount > 0 && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="tabular-nums text-[#8F6D2E] font-medium">
-                  {ui.progress(completedCount, totalChapters)}
-                </span>
-              </>
-            )}
-          </div>
-        </div>
       </section>
 
       {/* Full-Width 4-Column Edition Proof Strip */}
-      <section className="mt-14 grid grid-cols-2 border-y border-[#DDD1B8] py-7 lg:grid-cols-4">
-        <div className="px-4 py-2 lg:border-r lg:border-[#EDE5D4]">
-          <p className="font-display text-3xl sm:text-4xl font-semibold text-[#0F1F3A] tabular-nums">{totalPages}</p>
-          <p className="mt-1 font-sans text-xs tracking-wide text-[#5B6678]">{ui.stats.pages}</p>
-        </div>
-        <div className="px-4 py-2 lg:border-r lg:border-[#EDE5D4]">
-          <p className="font-display text-3xl sm:text-4xl font-semibold text-[#0F1F3A] tabular-nums">
-            {totalChapters}
-          </p>
-          <p className="mt-1 font-sans text-xs tracking-wide text-[#5B6678]">{ui.stats.chapters}</p>
-        </div>
-        <div className="px-4 py-2 lg:border-r lg:border-[#EDE5D4]">
-          <p className="font-display text-3xl sm:text-4xl font-semibold text-[#0F1F3A] tabular-nums">
-            {totalBreeds}
-          </p>
-          <p className="mt-1 font-sans text-xs tracking-wide text-[#5B6678]">{ui.stats.breeds}</p>
-        </div>
-        <div className="px-4 py-2">
-          <p className="font-display text-3xl sm:text-4xl font-semibold text-[#0F1F3A] tabular-nums">11</p>
-          <p className="mt-1 font-sans text-xs tracking-wide text-[#5B6678]">{ui.stats.templates}</p>
+      <section className="border-b border-[#DDD1B8] bg-[#FDFBF7]">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4">
+          <div className="px-4 py-6 lg:border-r lg:border-[#EDE5D4]">
+            <p className="font-display text-3xl sm:text-4xl font-semibold text-[#0F1F3A] tabular-nums">
+              {totalPages}
+            </p>
+            <p className="mt-1 font-sans text-xs tracking-wide text-[#5B6678]">{ui.stats.pages}</p>
+          </div>
+          <div className="px-4 py-6 lg:border-r lg:border-[#EDE5D4]">
+            <p className="font-display text-3xl sm:text-4xl font-semibold text-[#0F1F3A] tabular-nums">
+              {totalChapters}
+            </p>
+            <p className="mt-1 font-sans text-xs tracking-wide text-[#5B6678]">{ui.stats.chapters}</p>
+          </div>
+          <div className="px-4 py-6 lg:border-r lg:border-[#EDE5D4]">
+            <p className="font-display text-3xl sm:text-4xl font-semibold text-[#0F1F3A] tabular-nums">
+              {totalBreeds}
+            </p>
+            <p className="mt-1 font-sans text-xs tracking-wide text-[#5B6678]">{ui.stats.breeds}</p>
+          </div>
+          <div className="px-4 py-6">
+            <p className="font-display text-3xl sm:text-4xl font-semibold text-[#0F1F3A] tabular-nums">11</p>
+            <p className="mt-1 font-sans text-xs tracking-wide text-[#5B6678]">{ui.stats.templates}</p>
+          </div>
         </div>
       </section>
 
-      {/* Band 2: Inside the Book Preview Plates + Who It's For */}
-      <section className="mt-16">
-        <div className="flex flex-wrap items-end justify-between gap-3 mb-7">
-          <div>
-            <p className="font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[#8F6D2E]">
-              {salesCopy.insideEyebrow}
-            </p>
-            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-semibold text-[#0F1F3A]">
-              {salesCopy.insideTitle}
-            </h2>
+      {/* Band 2: Editorial Product Mockup Showcase */}
+      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+        <div className="grid items-center gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <div className="overflow-hidden border border-[#DDD1B8] bg-[#EDE5D4] shadow-[0_24px_60px_-30px_rgba(15,31,58,0.28)] aspect-[4/3]">
+              <img
+                src={BOOK_IMAGES.ebookMockup.src}
+                alt={BOOK_IMAGES.ebookMockup.alt}
+                referrerPolicy="no-referrer"
+                className="h-full w-full object-cover"
+              />
+            </div>
           </div>
-          <span className="font-sans text-xs text-[#5B6678]">{salesCopy.insideSub}</span>
-        </div>
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {plates.map((card) => (
-            <button
-              key={card.title}
-              type="button"
-              onClick={card.onClick}
-              className="group border border-[#E5DCC9] bg-white text-left transition-colors hover:border-[#B48A3E] cursor-pointer"
-            >
-              <div className="aspect-[4/3] overflow-hidden bg-[#EDE5D4]">
-                <img
-                  src={card.img.src}
-                  alt={card.img.alt}
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                />
-              </div>
-              <div className="p-4">
-                <p className="font-sans text-[11px] text-[#8F6D2E]">{card.sub}</p>
-                <p className="mt-1 font-display text-xl font-semibold text-[#0F1F3A]">{card.title}</p>
-              </div>
-            </button>
-          ))}
-        </div>
+          <div className="lg:col-span-6 lg:pl-4">
+            <p className="font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[#8F6D2E]">
+              {copy.mockupEyebrow}
+            </p>
+            <h2 className="mt-3 font-display text-3xl sm:text-4xl font-semibold leading-[1.15] text-[#0F1F3A]">
+              {copy.mockupTitle}
+            </h2>
+            <p className="mt-4 font-serif text-base leading-[1.72] text-[#354052]">{copy.mockupBody}</p>
 
-        {/* Who This Book Is For */}
-        <div className="mt-14 pt-10 border-t border-[#EDE5D4]">
-          <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#0F1F3A]">
-            {salesCopy.audienceTitle}
-          </h3>
-          <div className="mt-7 grid gap-8 md:grid-cols-3">
-            {salesCopy.audiences.map((item) => (
-              <div key={item.num} className="border-t border-[#B48A3E]/50 pt-4">
-                <p className="font-sans text-xs font-semibold text-[#8F6D2E] tabular-nums">{item.num}.</p>
-                <h4 className="mt-2 font-display text-xl font-semibold text-[#0F1F3A] leading-snug">
-                  {item.title}
-                </h4>
-                <p className="mt-2 font-serif text-sm leading-relaxed text-[#5B6678]">{item.body}</p>
-              </div>
+            <div className="mt-7 space-y-4 border-t border-[#EDE5D4] pt-6">
+              {copy.mockupFeatures.map((f) => (
+                <div key={f.title} className="flex items-start gap-3.5">
+                  {f.icon === 'phone' ? (
+                    <Smartphone className="h-4 w-4 shrink-0 text-[#8F6D2E] mt-1" aria-hidden="true" />
+                  ) : f.icon === 'print' ? (
+                    <Printer className="h-4 w-4 shrink-0 text-[#8F6D2E] mt-1" aria-hidden="true" />
+                  ) : (
+                    <Check className="h-4 w-4 shrink-0 text-[#8F6D2E] mt-1" aria-hidden="true" />
+                  )}
+                  <div>
+                    <p className="font-sans text-sm font-semibold text-[#0F1F3A]">{f.title}</p>
+                    <p className="mt-0.5 font-serif text-sm text-[#5B6678]">{f.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={scrollToBuy}
+                className="inline-flex items-center gap-2 bg-[#0F1F3A] px-6 py-3 font-sans text-sm font-semibold text-[#FDFBF7] transition-colors hover:bg-[#182D50] whitespace-nowrap cursor-pointer"
+              >
+                {copy.mockupCta}
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={onOpenToc}
+                className="font-sans text-sm font-medium text-[#354052] underline-offset-4 hover:text-[#0F1F3A] hover:underline whitespace-nowrap cursor-pointer"
+              >
+                {ui.toc}
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Band 3: Rich 8-Photo Editorial Grid Inside the Book */}
+      <section className="border-y border-[#EDE5D4] bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-3 mb-9">
+            <div className="max-w-2xl">
+              <p className="font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[#8F6D2E]">
+                {copy.insideEyebrow}
+              </p>
+              <h2 className="mt-2 font-display text-3xl sm:text-4xl font-semibold text-[#0F1F3A]">
+                {copy.insideTitle}
+              </h2>
+            </div>
+            <span className="font-sans text-xs text-[#5B6678]">{copy.insideSub}</span>
+          </div>
+
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {copy.galleryCards.map((card) => (
+              <button
+                key={card.title}
+                type="button"
+                onClick={card.action}
+                className="group border border-[#E5DCC9] bg-[#FDFBF7] text-left transition-colors hover:border-[#B48A3E] cursor-pointer flex flex-col"
+              >
+                <div className="aspect-[4/3] w-full overflow-hidden bg-[#EDE5D4]">
+                  <img
+                    src={card.img.src}
+                    alt={card.img.alt}
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+                  />
+                </div>
+                <div className="p-4 flex-1">
+                  <p className="font-sans text-[11px] font-medium text-[#8F6D2E]">{card.part}</p>
+                  <p className="mt-1 font-display text-xl font-semibold leading-snug text-[#0F1F3A]">
+                    {card.title}
+                  </p>
+                </div>
+              </button>
             ))}
           </div>
+
+          {/* Who This Book Is For */}
+          <div className="mt-16 pt-12 border-t border-[#EDE5D4]">
+            <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#0F1F3A]">
+              {copy.audienceTitle}
+            </h3>
+            <div className="mt-7 grid gap-8 md:grid-cols-3">
+              {copy.audiences.map((item) => (
+                <div key={item.num} className="border-t border-[#B48A3E]/55 pt-4">
+                  <p className="font-sans text-xs font-semibold text-[#8F6D2E] tabular-nums">{item.num}.</p>
+                  <h4 className="mt-2 font-display text-xl font-semibold text-[#0F1F3A] leading-snug">
+                    {item.title}
+                  </h4>
+                  <p className="mt-2 font-serif text-sm leading-relaxed text-[#5B6678]">{item.body}</p>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Band 3: Pricing / Choose Your Edition */}
-      <section id="buy" className="mt-20 scroll-mt-24 pt-14 border-t border-[#DDD1B8]">
+      {/* Band 4: Pricing / Choose Your Edition */}
+      <section id="buy" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <div className="text-center max-w-2xl mx-auto">
           <p className="font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[#8F6D2E]">
-            {salesCopy.pricingEyebrow}
+            {copy.pricingEyebrow}
           </p>
           <h2 className="mt-2 font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold text-[#0F1F3A]">
-            {salesCopy.pricingTitle}
+            {copy.pricingTitle}
           </h2>
-          <p className="mt-3 font-serif text-base text-[#5B6678]">{salesCopy.pricingSub}</p>
+          <p className="mt-3 font-serif text-base text-[#5B6678]">{copy.pricingSub}</p>
         </div>
 
         <div className="mt-10 grid items-stretch gap-6 lg:grid-cols-3">
@@ -571,19 +685,17 @@ export function SalesLandingView({
         </div>
       </section>
 
-      {/* Band 4: Buyer FAQ Accordion */}
-      <section className="mt-20 max-w-3xl mx-auto">
+      {/* Band 5: Buyer FAQ Accordion */}
+      <section className="mx-auto max-w-3xl px-4 pb-16 sm:px-6 lg:px-8">
         <div className="text-center mb-8">
           <p className="font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[#8F6D2E]">
-            {salesCopy.faqEyebrow}
+            {copy.faqEyebrow}
           </p>
-          <h2 className="mt-2 font-display text-3xl font-semibold text-[#0F1F3A]">
-            {salesCopy.faqTitle}
-          </h2>
+          <h2 className="mt-2 font-display text-3xl font-semibold text-[#0F1F3A]">{copy.faqTitle}</h2>
         </div>
 
         <div className="border-t border-[#DDD1B8]">
-          {salesCopy.faqs.map((item, idx) => {
+          {copy.faqs.map((item, idx) => {
             const isOpen = openFaq === idx;
             return (
               <div key={item.q} className="border-b border-[#DDD1B8]">
@@ -612,31 +724,59 @@ export function SalesLandingView({
         </div>
       </section>
 
-      {/* Band 5: Closing Conversion Band */}
-      <section className="mt-20 bg-[#0F1F3A] px-6 py-12 sm:px-12 sm:py-14 text-center text-[#FDFBF7] border border-[#233E68]">
-        <h2 className="mx-auto max-w-2xl font-display text-3xl sm:text-4xl font-semibold leading-tight">
-          {salesCopy.finalHeadline}
-        </h2>
-        <p className="mx-auto mt-3 max-w-xl font-serif text-sm sm:text-base text-[#E6D3A8]">
-          {salesCopy.finalSub}
-        </p>
-        <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
-          <button
-            type="button"
-            onClick={scrollToBuy}
-            className="bg-[#C9A35B] px-7 py-3.5 font-sans text-sm font-semibold text-[#0A1529] transition-colors hover:bg-[#E6D3A8] whitespace-nowrap cursor-pointer"
-          >
-            {salesCopy.finalCta}
-          </button>
-          <button
-            type="button"
-            onClick={onStartReading}
-            className="px-4 py-3 font-sans text-sm font-medium text-[#FDFBF7] underline underline-offset-4 hover:text-[#E6D3A8] whitespace-nowrap cursor-pointer"
-          >
-            {salesCopy.secondaryCta}
-          </button>
+      {/* Band 6: Photographic Closing Conversion Banner */}
+      <section className="mx-auto max-w-6xl px-4 pb-8 sm:px-6 lg:px-8">
+        <div className="relative overflow-hidden bg-[#0F1F3A] border border-[#233E68] px-6 py-12 sm:px-12 sm:py-14 text-[#FDFBF7]">
+          <img
+            src={BOOK_IMAGES.seniorBond.src}
+            alt=""
+            aria-hidden="true"
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 h-full w-full object-cover object-center opacity-20"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-r from-[#0A1529]/95 via-[#0F1F3A]/90 to-[#0A1529]/75"
+          />
+
+          <div className="relative flex flex-col items-center justify-between gap-8 md:flex-row">
+            <div className="max-w-xl text-center md:text-left">
+              <p className="font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[#E6D3A8]">
+                {copy.finalEyebrow}
+              </p>
+              <h2 className="mt-2 font-display text-3xl sm:text-4xl font-semibold leading-tight text-white">
+                {copy.finalHeadline}
+              </h2>
+              <p className="mt-3 font-serif text-sm sm:text-base text-[#E6D3A8]">{copy.finalSub}</p>
+              <div className="mt-7 flex flex-wrap items-center justify-center md:justify-start gap-4">
+                <button
+                  type="button"
+                  onClick={scrollToBuy}
+                  className="bg-[#C9A35B] px-7 py-3.5 font-sans text-sm font-semibold text-[#0A1529] transition-colors hover:bg-[#E6D3A8] whitespace-nowrap cursor-pointer"
+                >
+                  {copy.finalCta}
+                </button>
+                <button
+                  type="button"
+                  onClick={onStartReading}
+                  className="px-3 py-3 font-sans text-sm font-medium text-[#FDFBF7] underline underline-offset-4 hover:text-[#E6D3A8] whitespace-nowrap cursor-pointer"
+                >
+                  {copy.secondaryCta}
+                </button>
+              </div>
+              <p className="mt-4 font-sans text-xs text-[#F7F3EA]/75">{copy.finalNote}</p>
+            </div>
+
+            <div className="hidden md:block shrink-0 w-44 overflow-hidden border border-[#C9A35B]/55 shadow-2xl">
+              <img
+                src={BOOK_IMAGES.cover.src}
+                alt={BOOK_IMAGES.cover.alt}
+                referrerPolicy="no-referrer"
+                className="aspect-[3/4] w-full object-cover object-top"
+              />
+            </div>
+          </div>
         </div>
-        <p className="mt-5 font-sans text-xs text-[#F7F3EA]/70">{salesCopy.finalNote}</p>
       </section>
     </div>
   );

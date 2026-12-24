@@ -30,7 +30,7 @@ export interface BookImageAsset {
   caption: string;
   figureNumber: string;
   credit: string;
-  aspectRatio: '3:4' | '4:3';
+  aspectRatio: '3:4' | '4:3' | '16:9';
 }
 
 export interface ChapterSection {
