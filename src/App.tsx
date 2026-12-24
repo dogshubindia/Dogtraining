@@ -13,7 +13,9 @@ import {
 import { AuthorProfile, BookView, ResourceTemplate } from './data/types';
 import { AppLang, HINDI_BOOK_META, UI_LABELS } from './data/hindiI18n';
 import { buildBookPageMap, buildIndexEntries } from './utils/bookLogic';
-import { CoverView, FrontMatterView } from './components/CoverAndFrontMatter';
+import { FrontMatterView } from './components/CoverAndFrontMatter';
+import { EditionPlan, SalesLandingView } from './components/SalesLandingView';
+import { CheckoutModal } from './components/CheckoutModal';
 import { TableOfContents } from './components/TableOfContents';
 import { ChapterReader } from './components/ChapterReader';
 import { BreedsExplorer } from './components/BreedsExplorer';
@@ -74,6 +76,7 @@ export default function App() {
   const [activeChapterId, setActiveChapterId] = useState<string>(() => state.lastChapterId);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState<EditionPlan | null>(null);
 
   useEffect(() => {
     document.documentElement.lang = state.lang;
@@ -273,7 +276,7 @@ export default function App() {
       {/* Main Content */}
       <main className="flex-1">
         {view === 'cover' && (
-          <CoverView
+          <SalesLandingView
             lang={lang}
             author={state.author}
             totalPages={pageMap.totalPages}
@@ -282,8 +285,10 @@ export default function App() {
             completedCount={state.completedIds.length}
             onStartReading={() => openChapter(activeChapter.id)}
             onOpenToc={() => navigate('toc')}
+            onOpenBreeds={() => navigate('breeds')}
+            onOpenResources={() => navigate('resources')}
             onOpenFrontMatter={() => navigate('front-matter')}
-            onOpenExport={() => setExportOpen(true)}
+            onSelectEdition={(plan) => setSelectedPlan(plan)}
           />
         )}
 
@@ -394,6 +399,14 @@ export default function App() {
         author={state.author}
         totalPages={pageMap.totalPages}
         onClose={() => setExportOpen(false)}
+      />
+
+      <CheckoutModal
+        plan={selectedPlan}
+        lang={lang}
+        author={state.author}
+        onClose={() => setSelectedPlan(null)}
+        onStartReading={() => openChapter(activeChapter.id)}
       />
     </div>
   );
