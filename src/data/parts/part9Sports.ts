@@ -1,0 +1,362 @@
+import { BookPart } from '../types';
+
+export const PART_9_SPORTS: BookPart = {
+  id: 9,
+  numeral: 'IX',
+  title: 'Dog Sports and Activities',
+  shortTitle: 'Sports & Activities',
+  subtitle: 'Agility, obedience competitions, nose work, tracking, brain games, indoor enrichment, and joyful athleticism',
+  epigraph: 'Shared play transforms training from polite duty into sparkling athletic partnership.',
+  epigraphSource: 'Canine Enrichment Standard',
+  overview:
+    'Part IX explores fulfilling outlets for active bodies and curious minds. From beginner-friendly living-room nose work and rainy-day puzzle boxes to foundational agility, competitive obedience, tracking, and safe outdoor adventures, discover joy-filled sports adaptable to tiny seniors, city Indies, and tireless working breeds alike.',
+  chapters: [
+    {
+      id: 'ch-9-1',
+      partId: 9,
+      chapterNumber: '9.1',
+      globalIndex: 85,
+      title: 'Agility Training',
+      subtitle: 'Building teamwork, confidence, and body awareness safely over low obstacles',
+      pageCount: 2,
+      learningObjectives: [
+        'Start safe flatwork foundation drills without stressing young joints.',
+        'Introduce tunnels, weave foundations, and low bars positively at your dog’s pace.',
+        'Wait until skeletal growth-plate closure before raising full jump heights.',
+      ],
+      sections: [
+        {
+          heading: 'Fun First, Height Last',
+          paragraphs: [
+            'Agility builds extraordinary focus, confidence, and athletic grace—whether chasing trial ribbons or enjoying backyard PVC tunnels. Wait strictly until growth plates fuse (roughly 12–18 months depending on breed size, verified by your vet) before teaching full-height jumping, tight sharp weave twists, or steep A-frames. Puppies under one year shine wonderfully on ground poles, wide low tunnels, wobble boards, and cheerful directional turns!',
+          ],
+        },
+      ],
+      stepsTitle: 'Safe Backyard Starter Circuit',
+      steps: [
+        'Warm up for 5 minutes with brisk walking and gentle playful bow/figure-eight stretches.',
+        'Set PVC poles straight on grass (0 cm jump height!) teaching confident forward lines.',
+        'Introduce a wide open fabric tunnel shortened initially so daylight glows cleanly at the exit.',
+        'Cool down calmly with slow sniffing and fresh water.',
+      ],
+      example: {
+        label: 'Educational Scenario (Hypothetical)',
+        isHypothetical: true,
+        title: 'Shy Rescue Blossoms Through Tunnels',
+        narrative:
+          'A timid adopted Indie initially crouched near loud street corners. Learning low positive-reinforcement agility cones and soft tunnels built sparkling eye contact and posture pride within six calm Saturday sessions.',
+        outcome: 'Playful obstacle mastery transforms timid confidence dramatically.',
+      },
+      expertTips: ['Always train agility on grippy grass, rubber turf, or carpet—never slippery tile or harsh concrete.'],
+      commonMistakes: ['Running repetitive high jumps with growing puppies or overweight senior joints.'],
+      safetyPrecautions: ['Ensure jump bars dislodge easily at the slightest paw bump; never nail rigid fixed boards.'],
+      quickSummary: 'Protect growing joints with flatwork and ground poles first, use forgiving breakaway equipment on grippy surfaces, and celebrate joyful teamwork.',
+      exercise: {
+        title: 'Living-Room Cone Figure-Eight',
+        prompt: 'Place two water bottles 1.5 m apart on a carpet and guide your dog happily around them in a smooth figure-eight for two treats.',
+        checkpoints: ['Grippy footing verified', 'Warm-up done', 'Growth-plate rule respected'],
+      },
+      referenceIds: ['akc-breeds', 'avsab-training'],
+      indexTerms: ['Agility', 'Flatwork', 'Growth plates', 'Tunnels'],
+    },
+    {
+      id: 'ch-9-2',
+      partId: 9,
+      chapterNumber: '9.2',
+      globalIndex: 86,
+      title: 'Obedience Competitions',
+      subtitle: 'Precision heeling, distance stays, rally signs, and calm ring readiness',
+      pageCount: 2,
+      learningObjectives: [
+        'Differentiate traditional formal obedience from welcoming beginner-friendly Rally Obedience.',
+        'Build joy and ring confidence away from treat pockets gradually.',
+        'Embrace sportsmanship, dog comfort, and positive fun above trophy scores.',
+      ],
+      sections: [
+        {
+          heading: 'Rally: The Joyful Gateway Sport',
+          paragraphs: [
+            'Rally Obedience blends numbered station signs (spins, halts, weaves, figure-eights) into a cheerful moving course where handlers talk, cheer, and encourage freely throughout. It serves as an ideal joyful stepping stone toward formal precision obedience trials for every size and mixed breed—including energetic Indies and senior dogs!',
+          ],
+        },
+      ],
+      stepsTitle: 'First Steps Toward Ring Readiness',
+      steps: [
+        'Master smooth energetic eye contact (“Watch me”) during gentle left/right turns.',
+        'Practice performing three consecutive cues in a row before delivering one bright reward burst.',
+        'Rehearse outdoors near parked cars and fluttering ribbons so trial ambiance feels cozy.',
+        'Check kennel club rules welcoming mixed-breed/all-American/Indie partner registrations.',
+      ],
+      example: {
+        label: 'Educational Scenario (Hypothetical)',
+        isHypothetical: true,
+        title: 'First Ribbon at Age Nine',
+        narrative:
+          'A retired Beagle’s handler entered a local Rally Novice course purely for fun. With crisp cheerful cheers at every station, they earned a qualifying score on their very first weekend!',
+        outcome: 'Precision sports welcome older learners and families enthusiastically.',
+      },
+      expertTips: ['Video your practice runs once monthly—spotting minor footwork habits transforms polish overnight.'],
+      commonMistakes: ['Training silently and sternly; bright enthusiastic connection earns higher scores AND happier dogs.'],
+      safetyPrecautions: ['Skip competitions immediately if your dog appears fearful, limping, or overheated on trial day.'],
+      quickSummary: 'Rally and obedience sports deepen focus and elegance when built cleanly through joyful chained repetitions and compassionate ring sportsmanship.',
+      exercise: {
+        title: 'Three-Cue Mini Course',
+        prompt: 'Chain Sit → 3 steps Heel → Down calmly inside your kitchen, paying a warm jackpot after the final cue.',
+        checkpoints: ['Three cues chained smoothly', 'Cheerful voice maintained', 'Water break offered'],
+      },
+      referenceIds: ['akc-breeds', 'kci-india'],
+      indexTerms: ['Obedience trials', 'Rally obedience', 'Heeling', 'Ring readiness'],
+    },
+    {
+      id: 'ch-9-3',
+      partId: 9,
+      chapterNumber: '9.3',
+      globalIndex: 87,
+      title: 'Nose Work and Scent Games',
+      subtitle: 'Unlocking the canine superpower indoors for deep calm satisfaction',
+      pageCount: 2,
+      learningObjectives: [
+        'Explain why 15 minutes of nose work lowers arousal and tires minds remarkably.',
+        'Run progressive cardboard-box treat searches safely inside any apartment.',
+        'Transition smoothly to paired target essential scents (birch/anise/clove only via certified kits).',
+      ],
+      sections: [
+        {
+          heading: 'The World’s Most Inclusive Dog Sport',
+          paragraphs: [
+            'Nose work requires zero running speed, zero expensive yards, zero jumping—making it extraordinary for apartment dogs, recovering orthopedic patients, deaf or blind seniors, reactive dogs, and anxious rescues! Every search hands control joyfully to your dog’s nose while your quiet job stays simply trusting their alert and paying generously.',
+          ],
+        },
+      ],
+      stepsTitle: 'Living-Room Box Search in Five Minutes',
+      steps: [
+        'Place four open empty cardboard shipping boxes scattered across a quiet carpet.',
+        'Drop two smelly soft treats inside one open box while your dog watches brightly; cue “Find it!”',
+        'Once eager diving clicks, wait in the next room while placing treats inside random boxes and closed flaps.',
+        'Always leave your dog feeling like a champion—finish on one bright easy win.',
+      ],
+      example: {
+        label: 'Educational Scenario (Hypothetical)',
+        isHypothetical: true,
+        title: 'Rainy-Day Sanity Saver',
+        narrative:
+          'Stuck inside during five straight days of heavy monsoon downpours, a lively Cocker Spaniel stayed delightfully serene after two daily 10-minute cardboard scent-box hunts.',
+        outcome: 'Olfactory puzzles drain pent-up energy calmly indoors.',
+      },
+      expertTips: ['Avoid pointing or hovering right over the secret box—let your dog independently solve the odor plume!'],
+      commonMistakes: ['Jumping straight to impossible ceiling hides before solid ground wins build hunger for searching.'],
+      safetyPrecautions: ['Ensure cardboard boxes are free of sharp staples, tape globs, or toxic chemical spills—and never leave dogs eating essential oils directly.'],
+      quickSummary: 'Nose work celebrates natural canine brilliance anywhere, anytime—boosting calm confidence for puppies, rescues, reactive dogs, and seniors alike.',
+      exercise: {
+        title: 'Four-Box Game Tonight',
+        prompt: 'Gather three or four clean cardboard boxes tonight, drop soft snacks in one, and cue “Find it!” without pointing.',
+        checkpoints: ['Staples removed safely', 'Let dog lead independently', 'Finished on bright win'],
+      },
+      referenceIds: ['horowitz-olfaction', 'akc-breeds'],
+      indexTerms: ['Nose work', 'Scent games', 'Find it', 'Olfactory enrichment'],
+    },
+    {
+      id: 'ch-9-4',
+      partId: 9,
+      chapterNumber: '9.4',
+      globalIndex: 88,
+      title: 'Tracking Activities',
+      subtitle: 'Following crushed-grass footprints and ground disturbance outdoors',
+      pageCount: 2,
+      learningObjectives: [
+        'Distinguish ground-scent footstep tracking from air-scent trailing.',
+        'Lay a short beginner straight grass track using food footsteps.',
+        'Handle a tracking long line cleanly behind a calm harness without pulling.',
+      ],
+      sections: [
+        {
+          heading: 'Reading Disturbed Blades of Grass',
+          paragraphs: [
+            'Tracking taps straight into ancestral trailing instincts: bruised grass stalks, flattened soil moisture, and micro-scent rafts left inside human boot prints. Unlike rapid racing sports, tracking moves at a serene purposeful tempo—ideal for energetic Beagles, German Shepherds, Bloodhounds, and enthusiastic mixed breeds.',
+          ],
+        },
+      ],
+      stepsTitle: 'First 15-Pace Grass Track',
+      steps: [
+        'Pick quiet morning damp grass with gentle wind blowing straight behind your back.',
+        'Place one visible “scent start flag,” stomp short crisp heel-to-toe steps placing tiny soft treats inside every single footprint for 15 paces.',
+        'Pause a giant jackpot container at the final footprint.',
+        'Walk smoothly back around in a wide loop, clip a long harness line, point calmly to the first print, and stay quiet!',
+      ],
+      example: {
+        label: 'Educational Scenario (Hypothetical)',
+        isHypothetical: true,
+        title: 'Focusing a Distracted Teenager',
+        narrative:
+          'A bouncy twelve-month-old Labrador learned to drop his nose steadily within 30 seconds along morning park tracks, replacing chaotic zigzag pulling with calm focused purpose.',
+        outcome: 'Structured trailing channels immense drive peacefully.',
+      },
+      expertTips: ['Step calmly straight behind your dog keeping gentle slack on the line so you never steer them off the track.'],
+      commonMistakes: ['Calling your dog’s name repeatedly while they concentrate hard dissecting faint footprints.'],
+      safetyPrecautions: ['Check grass carefully beforehand for sharp litter, broken glass, fire ants, or heavy tick zones.'],
+      quickSummary: 'Short morning grass tracks unlock calm concentration and outdoor partnership using only a harness, long line, tiny treats, and patience.',
+      exercise: {
+        title: 'Dewy Morning 10-Pace Line',
+        prompt: 'Lay one simple 10-pace straight bait line on a quiet park lawn tomorrow morning and watch silently as your dog follows nose-down.',
+        checkpoints: ['Back harness clip verified', 'Quiet zero-steer line handling', 'Jackpot reward placed at end'],
+      },
+      referenceIds: ['horowitz-olfaction', 'akc-breeds'],
+      indexTerms: ['Tracking', 'Footstep trail', 'Harness line', 'Scent work'],
+    },
+    {
+      id: 'ch-9-5',
+      partId: 9,
+      chapterNumber: '9.5',
+      globalIndex: 89,
+      title: 'Mental Stimulation Games',
+      subtitle: 'Low-cost DIY enrichment puzzles that banish boredom and sharpen cognition',
+      pageCount: 2,
+      learningObjectives: [
+        'Ditch boring plain bowls occasionally for “contra-freeloading” food puzzles.',
+        'Craft five safe zero-cost household brain games using towels, muffin tins, and cups.',
+        'Keep puzzle difficulty balanced so dogs feel smart rather than frustrated.',
+      ],
+      sections: [
+        {
+          heading: 'Ditch the Routine Bowl Twice Weekly',
+          paragraphs: [
+            'Behavioral scientists note that many animals naturally enjoy working playfully for part of their meals. Turning plain breakfast into a rolled kitchen towel, inverted muffin tin, or snuffle mat multiplies meal satisfaction from 45 brisk seconds to 15 calm, deeply absorbing minutes.',
+          ],
+          table: {
+            caption: 'Table 9.1 — Five Zero-Cost DIY Brain Games',
+            headers: ['Game Name', 'Materials', 'Skill Built'],
+            rows: [
+              ['Rolled Towel Burrito', 'Old cotton bath towel + dry kibble', 'Gentle unrolling & nose persistence'],
+              ['Muffin Tin Puzzle', 'Metal muffin pan + tennis balls covering kibble', 'Lifting & object manipulation'],
+              ['Paper Cup Shell Game', '3 sturdy plastic cups + 1 soft treat', 'Observation & memory tracking'],
+              ['Cardboard Nesting Box', 'Clean taped-free boxes + crumpled kraft paper', 'Safe foraging & shredding'],
+              ['Backyard Kibble Scatter', 'Handful of daily dry portion across dry lawn', 'Calm olfactory decompression'],
+            ],
+          },
+        },
+      ],
+      stepsTitle: 'Adjusting Puzzle Difficulty Kindly',
+      steps: [
+        'Always demo easy open solutions first so puppies gain immediate joyful confidence.',
+        'Step up difficulty only once your dog clears level one eagerly in under 90 seconds.',
+        'Supervise all cardboard/fabric shredding so enthusiastic swallowers enjoy safe toys only.',
+      ],
+      example: {
+        label: 'Educational Scenario (Hypothetical)',
+        isHypothetical: true,
+        title: 'Ending Evening Shoe Stealing',
+        narrative:
+          'Swapping evening plain kibble for a rolled towel burrito and one ten-minute sniff scatter stopped a busy young Boxer from raiding shoe racks every evening.',
+        outcome: 'Satisfied brains leave household items happily untouched.',
+      },
+      expertTips: ['Use plain kibble from the weighed daily meal ration so puzzle fun adds zero extra weight!'],
+      commonMistakes: ['Giving impossible tightly tied puzzles that frustrate shy dogs into walking away completely.'],
+      safetyPrecautions: ['Remove torn cloth strings or cardboard scraps promptly if your dog swallows inedible pieces.'],
+      quickSummary: 'Low-cost household puzzles convert rushed mealtime calories into serene calming brain workouts for every breed and age.',
+      exercise: {
+        title: 'Tonight’s Towel Burrito',
+        prompt: 'Sprinkle half of tonight’s dry meal evenly across a clean flat cotton towel, roll gently lengthwise, and cheer as your dog noses it open.',
+        checkpoints: ['Used regular weighed kibble', 'Supervised safe unrolling', 'Started loose & easy'],
+      },
+      referenceIds: ['rspca-welfare', 'horowitz-olfaction'],
+      indexTerms: ['Mental stimulation', 'Puzzle feeders', 'Towel burrito', 'Snuffle mat'],
+    },
+    {
+      id: 'ch-9-6',
+      partId: 9,
+      chapterNumber: '9.6',
+      globalIndex: 90,
+      title: 'Indoor and Outdoor Exercises',
+      subtitle: 'Balanced aerobic, strength, flexibility, and rest schedules across every life stage',
+      pageCount: 2,
+      learningObjectives: [
+        'Design balanced weekly mixes of sniff walks, cardio, proprioception balance, and recovery.',
+        'Adapt exercise effortlessly during heatwaves, heavy rain, or apartment recovery.',
+        'Avoid repetitive high-impact fetch obsession that over-taxes joints and cortisol.',
+      ],
+      sections: [
+        {
+          heading: 'Stop Relying Solely on High-Speed Ball Throwing',
+          paragraphs: [
+            'Relentless mechanical ball chucking floods adrenaline rapidly, twists tight ligaments during skid stops, and conditions dogs to crave ever-higher manic intensity instead of calm poise. Pair joyful moderate play with steady brisk sniff walks, controlled tug-with-Drop-It rules, gentle hill walking, and slow balance stepping (e.g., paws onto a flat pillow cushion).',
+          ],
+        },
+      ],
+      stepsTitle: 'Balanced Weekly Fitness Split',
+      steps: [
+        'Daily core: two calm outdoor walks blending brisk pacing + dedicated “Go sniff!” decompression windows.',
+        '2–3×/week: gentle strength/body awareness (slow weaves, gentle incline walking, safe swim if accessible).',
+        'Rainy/Hot indoors: hallway Recall sprints (on carpets), indoor nose-work boxes, calm trick shaping.',
+        'Always schedule calm cool-down sipping and restful naps afterward.',
+      ],
+      example: {
+        label: 'Educational Scenario (Hypothetical)',
+        isHypothetical: true,
+        title: 'Calmer Dog With Half the Fetch',
+        narrative:
+          'Cutting frantic 40-minute tennis-ball throwing down to 10 minutes of impulse-control retrieve paired with 25 minutes of slow park sniffing dropped evening pacing and joint soreness noticeably.',
+        outcome: 'Quality balanced movement beats mindless adrenaline loops.',
+      },
+      expertTips: ['Let puppies dictate free play pauses naturally; never leash-jog dogs under full skeletal maturity.'],
+      commonMistakes: ['Running dogs hard directly after a large heavy meal—raises bloat (GDV) discomfort risk in large breeds.'],
+      safetyPrecautions: ['Wait ~45–60 minutes after heavy meals before intense sprinting and avoid midday asphalt heat.'],
+      quickSummary: 'Pair brisk walks, slow sniffing, safe strength tricks, and rainy-day indoor games while avoiding obsessive joint-pounding ball loops.',
+      exercise: {
+        title: 'Weekly Activity Audit',
+        prompt: 'Balance your upcoming week with at least 3 decompression sniff walks, 2 brain-puzzle meals, and 1 low-impact strength trick.',
+        checkpoints: ['Rest post-meal respected', 'Safe pavement timing checked', 'Balanced fetch load'],
+      },
+      referenceIds: ['aaha-lifestyle', 'rspca-welfare'],
+      indexTerms: ['Exercise', 'Fetch risks', 'Proprioception', 'Indoor games'],
+    },
+    {
+      id: 'ch-9-7',
+      partId: 9,
+      chapterNumber: '9.7',
+      globalIndex: 91,
+      title: 'Enrichment Activities for Dogs',
+      subtitle: 'Covering all five enrichment pillars: sensory, food, cognitive, physical, and social',
+      pageCount: 2,
+      learningObjectives: [
+        'Map balanced weekly fulfillment across five recognized zoo/companion enrichment categories.',
+        'Prevent boredom-driven chewing, whining, and door-scratching proactively.',
+        'Track individual favorites so enrichment feels personal and sustainable.',
+      ],
+      sections: [
+        {
+          heading: 'Five Pillars of a Deeply Satisfied Dog',
+          paragraphs: [
+            'Modern animal-welfare parks and progressive shelters organize happiness around five enrichment pillars: Sensory (fresh smells, soft textures, calm acoustic sounds), Food (foraging, licking, shredding), Cognitive (puzzles, new cues), Physical (swimming, hiking, balance), and Social (calm playdates, affectionate quiet time). Rotating tiny cheap touches across all five prevents monotony completely.',
+          ],
+        },
+      ],
+      stepsTitle: 'Weekly Five-Pillar Sampler',
+      steps: [
+        'Sensory: Bring home one safe fragrant garden twig or fallen dry leaf on a rainy day for calm inspection.',
+        'Food: Smear mashed pumpkin across a textured lick mat and chill 20 minutes.',
+        'Cognitive: Teach “Put your toy inside the basket” in two tiny sessions.',
+        'Physical: Slow sniff hike over varied soft mulch, grass, and gentle slope textures.',
+        'Social: Calm porch coffee reading together beside soft breezes.',
+      ],
+      example: {
+        label: 'Educational Scenario (Hypothetical)',
+        isHypothetical: true,
+        title: 'The Five-Dollar Happiness Rotation',
+        narrative:
+          'Creating one simple weekly clipboard picking one activity from each enrichment pillar transformed restless weekday afternoons for a high-energy urban rescue into peaceful snoring stretches.',
+        outcome: 'Balanced fulfillment nurtures emotional calm effortlessly.',
+      },
+      expertTips: ['Observe which activities leave your dog softly sighing asleep within 10 minutes—that is true fulfillment!'],
+      commonMistakes: ['Buying dozens of identical plush squeaky toys while neglecting scent, licking, and calm novelty.'],
+      safetyPrecautions: ['Always check non-toxic plant sources, intact rubber rings, and swallowed string hazards.'],
+      quickSummary: 'Touching all five enrichment pillars weekly builds deep calm resilience at minimal cost.',
+      exercise: {
+        title: '5-Pillar Fridge Sticky',
+        prompt: 'Write one easy favorite idea under Sensory, Food, Cognitive, Physical, and Social for your dog this week.',
+        checkpoints: ['All 5 pillars represented', 'Low-cost daily habit chosen', 'Calm sleep response observed'],
+      },
+      referenceIds: ['rspca-welfare', 'horowitz-olfaction'],
+      indexTerms: ['Enrichment', 'Five pillars', 'Lick mat', 'Fulfillment'],
+    },
+  ],
+};

@@ -1,0 +1,377 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Menu, X } from 'lucide-react';
+import {
+  ALL_CHAPTERS,
+  BOOK_PARTS,
+  BREED_PROFILES,
+  DEFAULT_AUTHOR_PROFILE,
+  FAQ_ITEMS,
+  GLOSSARY_TERMS,
+  REFERENCES,
+  RESOURCE_TEMPLATES,
+} from './data/bookAssembly';
+import { AuthorProfile, BookView, ResourceTemplate } from './data/types';
+import { buildBookPageMap, buildIndexEntries } from './utils/bookLogic';
+import { CoverView, FrontMatterView } from './components/CoverAndFrontMatter';
+import { TableOfContents } from './components/TableOfContents';
+import { ChapterReader } from './components/ChapterReader';
+import { BreedsExplorer } from './components/BreedsExplorer';
+import { ResourcesView } from './components/ResourcesView';
+import { ToolsView } from './components/ToolsView';
+import {
+  AuthorEditorView,
+  GlossaryView,
+  IndexView,
+  ReferencesView,
+} from './components/BackMatterViews';
+import { ExportModal } from './components/ExportModal';
+
+const STORAGE_KEY = 'dog-mastery-guide-state-v1';
+
+interface PersistedState {
+  completedIds: string[];
+  bookmarkedIds: string[];
+  checkedItems: Record<string, boolean>;
+  tableNotes: Record<string, string>;
+  author: AuthorProfile;
+  lastChapterId: string;
+}
+
+function loadInitialState(): PersistedState {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<PersistedState>;
+      return {
+        completedIds: Array.isArray(parsed.completedIds) ? parsed.completedIds : [],
+        bookmarkedIds: Array.isArray(parsed.bookmarkedIds) ? parsed.bookmarkedIds : [],
+        checkedItems: parsed.checkedItems ?? {},
+        tableNotes: parsed.tableNotes ?? {},
+        author: { ...DEFAULT_AUTHOR_PROFILE, ...(parsed.author ?? {}) },
+        lastChapterId: parsed.lastChapterId || ALL_CHAPTERS[0].id,
+      };
+    }
+  } catch {
+    // Ignore storage read issues in private sandboxes
+  }
+  return {
+    completedIds: [],
+    bookmarkedIds: [],
+    checkedItems: {},
+    tableNotes: {},
+    author: DEFAULT_AUTHOR_PROFILE,
+    lastChapterId: ALL_CHAPTERS[0].id,
+  };
+}
+
+export default function App() {
+  const [state, setState] = useState<PersistedState>(loadInitialState);
+  const [view, setView] = useState<BookView>('cover');
+  const [activeChapterId, setActiveChapterId] = useState<string>(() => state.lastChapterId);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, lastChapterId: activeChapterId }));
+    } catch {
+      // Ignore quota errors gracefully
+    }
+  }, [state, activeChapterId]);
+
+  const manifest = useMemo(
+    () => ({
+      parts: BOOK_PARTS,
+      breeds: BREED_PROFILES,
+      resources: RESOURCE_TEMPLATES,
+      glossary: GLOSSARY_TERMS,
+      faqs: FAQ_ITEMS,
+      references: REFERENCES,
+    }),
+    []
+  );
+
+  const pageMap = useMemo(() => buildBookPageMap(manifest), [manifest]);
+  const indexEntries = useMemo(
+    () => buildIndexEntries(ALL_CHAPTERS, pageMap.chapterPageLookup),
+    [pageMap.chapterPageLookup]
+  );
+
+  const activeChapterIdx = Math.max(
+    0,
+    ALL_CHAPTERS.findIndex((c) => c.id === activeChapterId)
+  );
+  const activeChapter = ALL_CHAPTERS[activeChapterIdx] || ALL_CHAPTERS[0];
+  const activePart = BOOK_PARTS.find((p) => p.id === activeChapter.partId) || BOOK_PARTS[0];
+  const prevChapter = activeChapterIdx > 0 ? ALL_CHAPTERS[activeChapterIdx - 1] : null;
+  const nextChapter = activeChapterIdx < ALL_CHAPTERS.length - 1 ? ALL_CHAPTERS[activeChapterIdx + 1] : null;
+
+  const navigate = (nextView: BookView) => {
+    setView(nextView);
+    setMobileMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openChapter = (chapterId: string) => {
+    setActiveChapterId(chapterId);
+    navigate('chapter');
+  };
+
+  const toggleComplete = (id: string) => {
+    setState((prev) => ({
+      ...prev,
+      completedIds: prev.completedIds.includes(id)
+        ? prev.completedIds.filter((x) => x !== id)
+        : [...prev.completedIds, id],
+    }));
+  };
+
+  const toggleBookmark = (id: string) => {
+    setState((prev) => ({
+      ...prev,
+      bookmarkedIds: prev.bookmarkedIds.includes(id)
+        ? prev.bookmarkedIds.filter((x) => x !== id)
+        : [...prev.bookmarkedIds, id],
+    }));
+  };
+
+  const toggleChecklistItem = (itemId: string) => {
+    setState((prev) => ({
+      ...prev,
+      checkedItems: { ...prev.checkedItems, [itemId]: !prev.checkedItems[itemId] },
+    }));
+  };
+
+  const resetTemplate = (template: ResourceTemplate) => {
+    if (!template.items) return;
+    setState((prev) => {
+      const next = { ...prev.checkedItems };
+      for (const item of template.items!) delete next[item.id];
+      return { ...prev, checkedItems: next };
+    });
+  };
+
+  const updateTableNote = (cellKey: string, value: string) => {
+    setState((prev) => ({
+      ...prev,
+      tableNotes: { ...prev.tableNotes, [cellKey]: value },
+    }));
+  };
+
+  const navLinks: Array<{ label: string; target: BookView }> = [
+    { label: 'Contents', target: 'toc' },
+    { label: 'Read Book', target: 'chapter' },
+    { label: 'Breeds A–Z', target: 'breeds' },
+    { label: 'Resources', target: 'resources' },
+    { label: 'Tools', target: 'tools' },
+  ];
+
+  const progressPct = Math.round((state.completedIds.length / ALL_CHAPTERS.length) * 100);
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F7F3EA] text-[#1C2331]">
+      {/* Strict 3-Zone Top Bar Contract */}
+      <header className="no-print sticky top-0 z-40 border-b border-[#DDD1B8] bg-[#FDFBF7]/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-8 px-4 py-3.5 sm:px-6 lg:px-8">
+          {/* Zone 1: Single text element wordmark */}
+          <button
+            type="button"
+            onClick={() => navigate('cover')}
+            className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#0F1F3A] whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            Dog Mastery Guide
+          </button>
+
+          {/* Zone 2: 5 clean single-line text nav links */}
+          <nav className="hidden md:flex items-center gap-6 font-sans text-sm font-medium text-[#5B6678]" aria-label="Primary">
+            {navLinks.map((link) => {
+              const isActive = view === link.target;
+              return (
+                <button
+                  key={link.target}
+                  type="button"
+                  onClick={() => navigate(link.target)}
+                  className={`whitespace-nowrap shrink-0 py-1 transition-colors hover:text-[#0F1F3A] cursor-pointer ${
+                    isActive
+                      ? 'text-[#0F1F3A] underline decoration-[#B48A3E] decoration-2 underline-offset-8'
+                      : ''
+                  }`}
+                >
+                  {link.label}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Zone 3: 1 primary action (+ mobile menu toggle on small screens) */}
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => setExportOpen(true)}
+              className="bg-[#0F1F3A] px-4 py-2 font-sans text-xs font-medium text-[#FDFBF7] transition-colors hover:bg-[#182D50] whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Export PDF
+            </button>
+            <button
+              type="button"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              className="inline-flex md:hidden items-center justify-center border border-[#DDD1B8] p-2 text-[#0F1F3A] cursor-pointer"
+            >
+              {mobileMenuOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Thin reading progress hairline */}
+        <div className="h-[2px] w-full bg-[#EDE5D4]" aria-hidden="true">
+          <div
+            className="h-full bg-[#B48A3E] transition-all duration-300"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+
+        {/* Mobile Nav Drawer */}
+        {mobileMenuOpen && (
+          <nav className="border-t border-[#EDE5D4] bg-[#FDFBF7] px-4 py-3 md:hidden" aria-label="Mobile">
+            <div className="flex flex-col space-y-1">
+              {navLinks.map((link) => (
+                <button
+                  key={link.target}
+                  type="button"
+                  onClick={() => navigate(link.target)}
+                  className={`py-2.5 px-2 text-left font-sans text-sm font-medium cursor-pointer ${
+                    view === link.target ? 'bg-[#EDE5D4] text-[#0F1F3A]' : 'text-[#354052]'
+                  }`}
+                >
+                  {link.label}
+                </button>
+              ))}
+            </div>
+          </nav>
+        )}
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1">
+        {view === 'cover' && (
+          <CoverView
+            author={state.author}
+            totalPages={pageMap.totalPages}
+            totalChapters={ALL_CHAPTERS.length}
+            totalBreeds={BREED_PROFILES.length}
+            completedCount={state.completedIds.length}
+            onStartReading={() => openChapter(activeChapter.id)}
+            onOpenToc={() => navigate('toc')}
+            onOpenFrontMatter={() => navigate('front-matter')}
+            onOpenExport={() => setExportOpen(true)}
+          />
+        )}
+
+        {view === 'front-matter' && (
+          <FrontMatterView
+            author={state.author}
+            totalPages={pageMap.totalPages}
+            onEditAuthor={() => navigate('author')}
+            onOpenToc={() => navigate('toc')}
+          />
+        )}
+
+        {view === 'toc' && (
+          <TableOfContents
+            parts={BOOK_PARTS}
+            partPageLookup={pageMap.partPageLookup}
+            chapterPageLookup={pageMap.chapterPageLookup}
+            totalPages={pageMap.totalPages}
+            completedIds={state.completedIds}
+            bookmarkedIds={state.bookmarkedIds}
+            onSelectChapter={openChapter}
+            onSelectSection={(sec) => navigate(sec)}
+          />
+        )}
+
+        {view === 'chapter' && (
+          <ChapterReader
+            part={activePart}
+            chapter={activeChapter}
+            pageNumber={pageMap.chapterPageLookup[activeChapter.id] ?? 1}
+            totalPages={pageMap.totalPages}
+            prevChapter={prevChapter}
+            nextChapter={nextChapter}
+            references={REFERENCES}
+            author={state.author}
+            isCompleted={state.completedIds.includes(activeChapter.id)}
+            isBookmarked={state.bookmarkedIds.includes(activeChapter.id)}
+            onToggleComplete={toggleComplete}
+            onToggleBookmark={toggleBookmark}
+            onNavigateChapter={openChapter}
+            onOpenToc={() => navigate('toc')}
+          />
+        )}
+
+        {view === 'breeds' && <BreedsExplorer breeds={BREED_PROFILES} />}
+
+        {view === 'resources' && (
+          <ResourcesView
+            templates={RESOURCE_TEMPLATES}
+            faqs={FAQ_ITEMS}
+            checkedItems={state.checkedItems}
+            tableNotes={state.tableNotes}
+            onToggleCheck={toggleChecklistItem}
+            onResetTemplate={resetTemplate}
+            onUpdateTableNote={updateTableNote}
+          />
+        )}
+
+        {view === 'tools' && <ToolsView />}
+
+        {view === 'references' && <ReferencesView references={REFERENCES} />}
+
+        {view === 'glossary' && <GlossaryView terms={GLOSSARY_TERMS} />}
+
+        {view === 'index' && <IndexView entries={indexEntries} onSelectChapter={openChapter} />}
+
+        {view === 'author' && (
+          <AuthorEditorView
+            author={state.author}
+            onSave={(nextAuthor) => setState((prev) => ({ ...prev, author: nextAuthor }))}
+          />
+        )}
+      </main>
+
+      {/* Quiet Editorial Footer */}
+      <footer className="no-print mt-12 border-t border-[#DDD1B8] bg-[#FDFBF7]">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-6 lg:px-8 font-sans text-xs text-[#5B6678]">
+          <p>
+            © {state.author.copyrightYear} {state.author.name} · Educational resource — does not replace veterinary or
+            legal advice.
+          </p>
+          <div className="flex flex-wrap items-center gap-4">
+            <button type="button" onClick={() => navigate('front-matter')} className="hover:text-[#0F1F3A] cursor-pointer">
+              Disclaimer
+            </button>
+            <button type="button" onClick={() => navigate('references')} className="hover:text-[#0F1F3A] cursor-pointer">
+              References
+            </button>
+            <button type="button" onClick={() => navigate('glossary')} className="hover:text-[#0F1F3A] cursor-pointer">
+              Glossary
+            </button>
+            <button type="button" onClick={() => navigate('index')} className="hover:text-[#0F1F3A] cursor-pointer">
+              Index
+            </button>
+            <button type="button" onClick={() => navigate('author')} className="hover:text-[#0F1F3A] cursor-pointer">
+              About Author
+            </button>
+          </div>
+        </div>
+      </footer>
+
+      <ExportModal
+        open={exportOpen}
+        author={state.author}
+        totalPages={pageMap.totalPages}
+        onClose={() => setExportOpen(false)}
+      />
+    </div>
+  );
+}

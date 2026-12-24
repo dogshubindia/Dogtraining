@@ -1,0 +1,58 @@
+import { BookImageAsset } from './types';
+
+export const BOOK_IMAGES: Record<string, BookImageAsset> = {
+  cover: {
+    id: 'cover',
+    src: '/src/assets/images/book_cover_portrait_1798104916964.jpg',
+    alt: 'Studio portrait of a calm Golden Retriever seated against a deep midnight navy backdrop with soft gold rim lighting.',
+    caption: 'Front Cover Plate: Calm companionship built through humane education, preventative medicine, and clear communication.',
+    figureNumber: 'Cover Plate',
+    credit: 'Original commissioned edition artwork (editorial license)',
+    aspectRatio: '3:4',
+  },
+  training: {
+    id: 'training',
+    src: '/src/assets/images/training_positive_reinforcement_1798104918930.jpg',
+    alt: 'Professional dog trainer crouching outdoors in a sunlit park rewarding an attentive yellow Labrador Retriever on a loose leash.',
+    caption: 'Reward-based training pairs clear timing, a slack leash, and relaxed body posture to build reliable choices around real-world distractions.',
+    figureNumber: 'Fig. 2.1',
+    credit: 'Original edition editorial photography',
+    aspectRatio: '4:3',
+  },
+  puppy: {
+    id: 'puppy',
+    src: '/src/assets/images/puppy_development_editorial_1798104915207.jpg',
+    alt: 'Eight-week-old Golden Retriever puppy calmly exploring a sunlit living room beside woven cushions and a safe chew toy.',
+    caption: 'The critical socialization window peaks between 3 and 14 weeks of age, making calm, safe home exploration foundational.',
+    figureNumber: 'Fig. 6.1',
+    credit: 'Original edition editorial photography',
+    aspectRatio: '4:3',
+  },
+  nutrition: {
+    id: 'nutrition',
+    src: '/src/assets/images/canine_nutrition_bowl_1798104916997.jpg',
+    alt: 'Overhead photograph of balanced canine ingredients in a cream ceramic bowl next to a clean water bowl on warm limestone.',
+    caption: 'Whole ingredients offer enrichment and visual clarity, while complete daily nutrition requires veterinary-formulated macro and micronutrient balance alongside fresh water.',
+    figureNumber: 'Fig. 4.1',
+    credit: 'Original edition editorial photography',
+    aspectRatio: '4:3',
+  },
+  grooming: {
+    id: 'grooming',
+    src: '/src/assets/images/dog_grooming_studio_1798104917695.jpg',
+    alt: 'Calm apricot Poodle on a grooming table being gently brushed with a wooden slicker brush alongside clean towels and steel combs.',
+    caption: 'Cooperative grooming builds trust through short, gentle sessions, appropriate brushes matched to coat type, and non-slip surfaces.',
+    figureNumber: 'Fig. 5.1',
+    credit: 'Original edition editorial photography',
+    aspectRatio: '4:3',
+  },
+  indianBreeds: {
+    id: 'indianBreeds',
+    src: '/src/assets/images/indian_dog_breeds_portrait_1798104919220.jpg',
+    alt: 'Athletic fawn Indian Pariah dog standing alert beside a slender Mudhol Hound against warm sunlit sandstone steps.',
+    caption: 'Indigenous Indian breeds such as the Indian Pariah (Indie) and Mudhol Hound evolved remarkable heat tolerance, agility, and natural resilience.',
+    figureNumber: 'Fig. 7.1',
+    credit: 'Original edition editorial photography',
+    aspectRatio: '4:3',
+  },
+};

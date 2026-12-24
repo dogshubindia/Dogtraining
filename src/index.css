@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+
+  --color-navy-950: #0A1529;
+  --color-navy-900: #0F1F3A;
+  --color-navy-800: #182D50;
+  --color-navy-700: #233E68;
+  --color-cream-50: #FDFBF7;
+  --color-cream-100: #F7F3EA;
+  --color-cream-200: #EDE5D4;
+  --color-cream-300: #DDD1B8;
+  --color-gold-600: #8F6D2E;
+  --color-gold-500: #B48A3E;
+  --color-gold-400: #C9A35B;
+  --color-gold-200: #E6D3A8;
+  --color-ink-900: #1C2331;
+  --color-ink-700: #354052;
+  --color-ink-500: #5B6678;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--color-cream-100);
+    color: var(--color-ink-900);
+  }
+
+  h1, h2, h3, .font-display {
+    text-wrap: balance;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .prose-book {
+    font-family: var(--font-serif);
+    font-size: 1.03125rem;
+    line-height: 1.78;
+    color: #232B3A;
+  }
+
+  .prose-book-lg {
+    font-family: var(--font-serif);
+    font-size: 1.15625rem;
+    line-height: 1.82;
+    color: #232B3A;
+  }
+
+  .prose-book-sm {
+    font-family: var(--font-serif);
+    font-size: 0.9375rem;
+    line-height: 1.7;
+    color: #232B3A;
+  }
+
+  .drop-cap::first-letter {
+    font-family: var(--font-display);
+    font-size: 4.1rem;
+    line-height: 0.82;
+    font-weight: 700;
+    float: left;
+    margin-right: 0.65rem;
+    margin-top: 0.25rem;
+    color: var(--color-navy-900);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .a4-paper-sheet {
+    background: #FFFFFF;
+    box-shadow: 0 24px 60px -28px rgba(15, 31, 58, 0.2), 0 4px 14px -4px rgba(15, 31, 58, 0.08);
+    border: 1px solid #E5DCC9;
+  }
+}
+
+/* Custom subtle scrollbars for TOC drawer and tables */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F4EFE4;
+}
+::-webkit-scrollbar-thumb {
+  background: #C9BFA9;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9E9177;
+}
+
+/* Dedicated A4 Print Layout for browser Print-to-PDF */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 18mm 16mm 18mm 16mm;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #1C2331 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .a4-paper-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+  .print-break-before {
+    break-before: page;
+    page-break-before: always;
+  }
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

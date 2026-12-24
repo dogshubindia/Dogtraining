@@ -1,0 +1,6 @@
+{
+  "name": "The Complete Dog Mastery Guide",
+  "description": "A-Z Guide to Dog Training, Health, Nutrition, Grooming, Behavior, Breeds & Building a Successful Dog Business — interactive editorial publication and downloadable 250+ page A4 PDF studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
