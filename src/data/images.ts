@@ -66,8 +66,8 @@ export const BOOK_IMAGES: Record<string, BookImageAsset> = {
   },
   ebookMockup: {
     id: 'ebookMockup',
-    src: './src/assets/images/sales_ebook_mockup_1798108186082.jpg',
-    alt: 'Midnight navy hardcover book with gold foil border beside a tablet displaying cream book pages and a smartphone on warm travertine stone.',
+    src: './src/assets/images/inside_book_showcase_1798110412355.jpg',
+    alt: 'Midnight navy hardcover book featuring the Golden Retriever cover portrait with gold foil frame beside an open illustrated dog care spread, tablet displaying chapter diagrams, smartphone, brass pen, and coiled navy leash on a sunlit oak desk.',
     caption: 'Read seamlessly on tablet, phone, laptop, or print cleanly on A4 paper.',
     figureNumber: 'Edition Showcase',
     credit: 'Original commissioned product photography',
