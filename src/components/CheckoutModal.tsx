@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react';
-import { CheckCircle2, Download, KeyRound, Loader2, Lock, ShieldCheck, X } from 'lucide-react';
+import { CheckCircle2, Download, ExternalLink, KeyRound, Loader2, ShieldCheck, X } from 'lucide-react';
 import { AuthorProfile } from '../data/types';
+import { BOOK_IMAGES } from '../data/images';
 import { PDF_FILENAME } from '../data/bookAssembly';
 import { AppLang, HINDI_BOOK_META } from '../data/hindiI18n';
 import { EditionPlan } from './SalesLandingView';
@@ -17,10 +18,28 @@ interface PaymentConfig {
   priceInr: number;
   pricePaise: number;
   currency: string;
+  superprofileUrl: string | null;
   razorpayEnabled: boolean;
   razorpayKeyId: string | null;
   accessCodeEnabled: boolean;
 }
+
+function sanitizeHttpsUrl(raw?: string | null): string | null {
+  if (!raw || typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:') return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+const FALLBACK_SUPERPROFILE_URL = sanitizeHttpsUrl(
+  import.meta.env.VITE_SUPERPROFILE_CHECKOUT_URL as string | undefined
+);
 
 interface RazorpayResponse {
   razorpay_order_id: string;
@@ -106,12 +125,18 @@ export function CheckoutModal({
     setLoadingConfig(true);
     fetch('/api/payment/config')
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error('no-backend'))))
-      .then((data: PaymentConfig) => setConfig(data))
+      .then((data: PaymentConfig) =>
+        setConfig({
+          ...data,
+          superprofileUrl: sanitizeHttpsUrl(data.superprofileUrl) ?? FALLBACK_SUPERPROFILE_URL,
+        })
+      )
       .catch(() =>
         setConfig({
           priceInr: 199,
           pricePaise: 19900,
           currency: 'INR',
+          superprofileUrl: FALLBACK_SUPERPROFILE_URL,
           razorpayEnabled: false,
           razorpayKeyId: null,
           accessCodeEnabled: false,
@@ -354,23 +379,32 @@ export function CheckoutModal({
     >
       <div className="w-full max-w-lg border border-[#DDD1B8] bg-[#FDFBF7] shadow-2xl max-h-[92vh] overflow-y-auto">
         <div className="flex items-start justify-between gap-4 border-b border-[#EDE5D4] bg-[#0F1F3A] px-6 py-5 text-white">
-          <div>
-            <p className="font-sans text-[11px] font-semibold tracking-[0.14em] uppercase text-[#E6D3A8]">
-              {verifiedBuyer
-                ? isHi
-                  ? 'सत्यापित एक्सेस सक्रिय'
-                  : 'Verified Access Active'
-                : isHi
-                  ? 'सुरक्षित ₹199 चेकआउट'
-                  : 'Secure ₹199 Checkout'}
-            </p>
-            <h2 id="checkout-dialog-title" className="mt-1 font-display text-2xl font-semibold">
-              {verifiedBuyer
-                ? isHi
-                  ? 'आपकी दोनों PDF तैयार हैं'
-                  : 'Both PDFs Are Unlocked'
-                : plan.name}
-            </h2>
+          <div className="flex items-center gap-3.5 min-w-0">
+            <span className="h-11 w-11 shrink-0 rounded-full overflow-hidden border border-[#C9A35B]/65 bg-[#0F1F3A] block">
+              <img
+                src={BOOK_IMAGES.brandLogo.src}
+                alt={BOOK_IMAGES.brandLogo.alt}
+                className="h-full w-full object-cover scale-[1.42]"
+              />
+            </span>
+            <div className="min-w-0">
+              <p className="font-sans text-[11px] font-semibold tracking-[0.14em] uppercase text-[#E6D3A8]">
+                {verifiedBuyer
+                  ? isHi
+                    ? 'सत्यापित एक्सेस सक्रिय'
+                    : 'Verified Access Active'
+                  : isHi
+                    ? 'DogsHub India · ₹199 चेकआउट'
+                    : 'DogsHub India · ₹199 Checkout'}
+              </p>
+              <h2 id="checkout-dialog-title" className="mt-0.5 font-display text-2xl font-semibold leading-tight">
+                {verifiedBuyer
+                  ? isHi
+                    ? 'आपकी दोनों PDF तैयार हैं'
+                    : 'Both PDFs Are Unlocked'
+                  : plan.name}
+              </h2>
+            </div>
           </div>
           <button
             type="button"
@@ -487,7 +521,76 @@ export function CheckoutModal({
                   {isHi ? 'सुरक्षित पेमेंट स्थिति जाँची जा रही है…' : 'Checking payment status…'}
                 </div>
               ) : tab === 'pay' ? (
-                config?.razorpayEnabled ? (
+                config?.superprofileUrl ? (
+                  <div className="space-y-4">
+                    <div className="flex items-baseline justify-between border-b border-[#EDE5D4] pb-4">
+                      <div>
+                        <p className="font-sans text-xs text-[#5B6678]">{plan.formatLine}</p>
+                        <p className="mt-0.5 font-serif text-sm text-[#354052]">{plan.tagline}</p>
+                      </div>
+                      <p className="font-display text-3xl font-semibold text-[#0F1F3A] tabular-nums shrink-0 pl-4">
+                        ₹{plan.priceInr}
+                      </p>
+                    </div>
+
+                    <div className="border border-[#DDD1B8] bg-white p-4 space-y-2.5 font-sans text-xs text-[#354052]">
+                      <div className="flex items-start gap-2.5">
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1F5C44] mt-0.5" aria-hidden="true" />
+                        <span>
+                          {isHi
+                            ? 'SuperProfile के सुरक्षित चेकआउट पर UPI, कार्ड या नेटबैंकिंग से ₹199 भुगतान करें।'
+                            : 'Complete your flat ₹199 payment safely via UPI, Card, or Netbanking on SuperProfile.'}
+                        </span>
+                      </div>
+                      <div className="flex items-start gap-2.5">
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1F5C44] mt-0.5" aria-hidden="true" />
+                        <span>
+                          {isHi
+                            ? 'भुगतान के तुरंत बाद अंग्रेज़ी (307 पृष्ठ) और हिंदी (45 पृष्ठ) दोनों PDF डाउनलोड के लिए मिलेंगी।'
+                            : 'Get instant access to both English (307p) and Hindi (45p) illustrated A4 PDFs right after payment.'}
+                        </span>
+                      </div>
+                      <div className="flex items-start gap-2.5">
+                        <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1F5C44] mt-0.5" aria-hidden="true" />
+                        <span>
+                          {isHi
+                            ? 'कोई सब्सक्रिप्शन नहीं — एकमुश्त ₹199, आजीवन ऑफ़लाइन उपयोग।'
+                            : 'No subscription or hidden fees — one-time ₹199, offline access forever.'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <a
+                      href={config.superprofileUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex w-full items-center justify-center gap-2 bg-[#0F1F3A] px-5 py-3.5 font-sans text-sm font-semibold text-[#FDFBF7] transition-colors hover:bg-[#182D50]"
+                    >
+                      {isHi
+                        ? `SuperProfile पर ₹${plan.priceInr} भुगतान करें`
+                        : `Pay ₹${plan.priceInr} on SuperProfile`}
+                      <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    </a>
+
+                    <div className="flex items-center justify-center gap-1.5 font-sans text-[11px] text-[#5B6678]">
+                      <ShieldCheck className="h-3.5 w-3.5 text-[#1F5C44]" aria-hidden="true" />
+                      <span>
+                        {isHi
+                          ? 'सुरक्षित बाहरी SuperProfile चेकआउट · PDF सीधे अनधिकृत डाउनलोड से लॉक हैं'
+                          : 'Verified SuperProfile checkout · Unpaid PDF downloads stay locked'}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setTab('unlock')}
+                      className="inline-flex w-full items-center justify-center gap-2 border border-[#DDD1B8] bg-white px-4 py-2.5 font-sans text-xs font-medium text-[#354052] hover:border-[#0F1F3A] cursor-pointer"
+                    >
+                      <KeyRound className="h-3.5 w-3.5 text-[#8F6D2E]" aria-hidden="true" />
+                      {isHi ? 'पहले ही खरीद चुके हैं? ऑर्डर ID / कोड से खोलें' : 'Already purchased? Unlock with Order ID / Code'}
+                    </button>
+                  </div>
+                ) : config?.razorpayEnabled ? (
                   <form onSubmit={handlePaySubmit} className="space-y-4">
                     <div className="flex items-baseline justify-between border-b border-[#EDE5D4] pb-4">
                       <div>
@@ -565,22 +668,32 @@ export function CheckoutModal({
                   </form>
                 ) : (
                   <div className="space-y-4">
+                    <div className="flex items-baseline justify-between border-b border-[#EDE5D4] pb-4">
+                      <div>
+                        <p className="font-sans text-xs text-[#5B6678]">{plan.formatLine}</p>
+                        <p className="mt-0.5 font-serif text-sm text-[#354052]">{plan.tagline}</p>
+                      </div>
+                      <p className="font-display text-3xl font-semibold text-[#0F1F3A] tabular-nums shrink-0 pl-4">
+                        ₹{plan.priceInr}
+                      </p>
+                    </div>
+
                     <div className="border border-[#B48A3E]/60 bg-white p-5">
                       <div className="flex items-center gap-2 text-[#0F1F3A]">
-                        <Lock className="h-4 w-4 text-[#8F6D2E] shrink-0" aria-hidden="true" />
+                        <ExternalLink className="h-4 w-4 text-[#8F6D2E] shrink-0" aria-hidden="true" />
                         <p className="font-sans text-sm font-semibold">
-                          {isHi ? 'PDF और रीडर पूरी तरह सुरक्षित लॉक हैं' : 'PDFs & Reader Are Strictly Locked'}
+                          {isHi ? 'SuperProfile चेकआउट लिंक जुड़ना बाकी है' : 'SuperProfile Checkout Link Pending'}
                         </p>
                       </div>
                       <p className="mt-2 font-serif text-sm leading-relaxed text-[#354052]">
                         {isHi
-                          ? 'कोई भी बिना भुगतान के PDF नहीं पढ़ या डाउनलोड कर सकता। लाइव पेमेंट चालू करने के लिए सर्वर Secrets में RAZORPAY_KEY_ID और RAZORPAY_KEY_SECRET जोड़ें। तब तक सिर्फ सत्यापित ऑर्डर ID या एक्सेस कोड से ही डाउनलोड खुलेगा।'
-                          : 'Unpaid visitors cannot read or download either PDF. To accept live UPI/Card payments for ₹199, add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in server Secrets. Until then, downloads stay strictly locked.'}
+                          ? 'आपका SuperProfile पेमेंट लिंक जुड़ते ही यहाँ सीधा “₹199 भुगतान करें” बटन चालू हो जाएगा। तब तक दोनों PDF पूरी तरह सुरक्षित लॉक रहेंगी।'
+                          : 'Once your SuperProfile checkout URL is added, the direct Pay ₹199 button will open right here. Until then, both PDFs stay strictly protected.'}
                       </p>
                       <p className="mt-3 font-sans text-xs text-[#5B6678]">
-                        {isHi ? 'मैनुअल सहायता / खरीद के लिए: ' : 'Support / Manual order help: '}
+                        {isHi ? 'तुरंत ऑर्डर सहायता / खरीद के लिए: ' : 'Direct order help: '}
                         <a
-                          href={`mailto:${author.email}`}
+                          href={`mailto:${author.email}?subject=Order%20Dog%20Mastery%20Guide%20(%E2%82%B9199)`}
                           className="text-[#0F1F3A] underline underline-offset-2 font-medium"
                         >
                           {author.email}

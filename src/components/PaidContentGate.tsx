@@ -1,5 +1,6 @@
 import { KeyRound, Lock, ShieldCheck } from 'lucide-react';
 import { AppLang } from '../data/hindiI18n';
+import { BOOK_IMAGES } from '../data/images';
 
 interface PaidContentGateProps {
   lang: AppLang;
@@ -23,8 +24,17 @@ export function PaidContentGate({
   return (
     <section className="mx-auto max-w-2xl px-4 py-16 sm:px-6 sm:py-24">
       <div className="border border-[#B48A3E] bg-[#FDFBF7] p-8 sm:p-10 text-center shadow-[0_24px_60px_-32px_rgba(15,31,58,0.28)]">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center bg-[#0F1F3A] text-[#E6D3A8]">
-          <Lock className="h-5 w-5" aria-hidden="true" />
+        <div className="relative mx-auto h-16 w-16">
+          <span className="h-16 w-16 rounded-full overflow-hidden border border-[#C9A35B]/75 bg-[#0F1F3A] shadow-sm block">
+            <img
+              src={BOOK_IMAGES.brandLogo.src}
+              alt={BOOK_IMAGES.brandLogo.alt}
+              className="h-full w-full object-cover scale-[1.42]"
+            />
+          </span>
+          <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-[#0F1F3A] border border-[#C9A35B] text-[#E6D3A8]">
+            <Lock className="h-3 w-3" aria-hidden="true" />
+          </span>
         </div>
 
         <p className="mt-5 font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[#8F6D2E]">

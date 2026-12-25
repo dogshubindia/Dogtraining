@@ -1,6 +1,15 @@
 import { BookImageAsset } from './types';
 
 export const BOOK_IMAGES: Record<string, BookImageAsset> = {
+  brandLogo: {
+    id: 'brandLogo',
+    src: './src/assets/images/dogshub_india_logo_1798200945686.jpg',
+    alt: 'DogsHub India circular gold crest emblem featuring a dog profile above an open book on midnight navy.',
+    caption: 'DogsHub India official publishing emblem.',
+    figureNumber: 'Brand Mark',
+    credit: 'DogsHub India',
+    aspectRatio: '1:1',
+  },
   cover: {
     id: 'cover',
     src: './src/assets/images/book_cover_portrait_1798104916964.jpg',

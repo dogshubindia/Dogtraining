@@ -42,8 +42,20 @@ function getClientIp(req: Request): string {
 function getRazorpayCreds(): { keyId: string; keySecret: string } | null {
   const keyId = process.env.RAZORPAY_KEY_ID?.trim() || '';
   const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim() || '';
-  if (!keyId || !keySecret) return null;
+  if (!/^rzp_(test|live)_[A-Za-z0-9]+$/.test(keyId) || keySecret.length < 8) return null;
   return { keyId, keySecret };
+}
+
+function getSuperProfileUrl(): string | null {
+  const raw = (process.env.SUPERPROFILE_CHECKOUT_URL || process.env.VITE_SUPERPROFILE_CHECKOUT_URL || '').trim();
+  if (!raw) return null;
+  try {
+    const parsed = new URL(raw);
+    if (parsed.protocol !== 'https:') return null;
+    return parsed.toString();
+  } catch {
+    return null;
+  }
 }
 
 function isValidEmail(email: string): boolean {
@@ -136,11 +148,13 @@ async function startServer() {
   // Exposes only non-secret payment availability & public key ID
   app.get('/api/payment/config', (_req, res) => {
     const creds = getRazorpayCreds();
+    const superprofileUrl = getSuperProfileUrl();
     const accessCodeEnabled = Boolean(process.env.OWNER_ACCESS_CODE?.trim());
     res.json({
       priceInr: BOOK_PRICE_INR,
       pricePaise: BOOK_PRICE_PAISE,
       currency: BOOK_CURRENCY,
+      superprofileUrl,
       razorpayEnabled: Boolean(creds),
       razorpayKeyId: creds ? creds.keyId : null,
       accessCodeEnabled,

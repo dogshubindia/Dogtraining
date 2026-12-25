@@ -362,7 +362,7 @@ export function SalesLandingView({
         faqs: [
           {
             q: 'पेमेंट कैसे होगा और क्या यह सुरक्षित है?',
-            a: 'अंतिम कीमत एकमुश्त ₹199 है — कोई सब्सक्रिप्शन या छिपा शुल्क नहीं। दोनों PDF सर्वर पर सुरक्षित लॉक हैं और केवल सत्यापित Razorpay भुगतान (UPI/कार्ड/नेटबैंकिंग) या अधिकृत एक्सेस कोड के बाद ही खुलती हैं।',
+            a: 'अंतिम कीमत एकमुश्त ₹199 है — कोई सब्सक्रिप्शन या छिपा शुल्क नहीं। भुगतान SuperProfile के सुरक्षित चेकआउट (UPI / कार्ड / नेटबैंकिंग) से होता है और दोनों PDF अनधिकृत डाउनलोड से पूरी तरह सुरक्षित लॉक रहती हैं।',
           },
           {
             q: 'PDF डाउनलोड कैसे और कब मिलेगा?',
@@ -425,7 +425,7 @@ export function SalesLandingView({
         faqs: [
           {
             q: 'How does payment work, and is it safe?',
-            a: 'The final price is a flat one-time ₹199 with zero auto-renewals or hidden fees. Both PDFs and the full web reader are strictly locked on the server and unlock only after verified Razorpay payment (UPI/Card/Netbanking) or an authorized access code.',
+            a: 'The final price is a flat one-time ₹199 with zero auto-renewals or hidden fees. Payments go securely through SuperProfile checkout (UPI, Card, or Netbanking), and both PDFs remain strictly protected against unauthorized downloads.',
           },
           {
             q: 'How do I receive the PDF download?',
@@ -1208,10 +1208,19 @@ export function SalesLandingView({
             />
           </div>
           <div className="p-7 sm:p-9 md:col-span-7 flex flex-col justify-center">
-            <p className="font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[#8F6D2E]">
-              {isHi ? 'प्रकाशक और दृष्टिकोण' : 'Published by DogsHub India'}
-            </p>
-            <h2 className="mt-2 font-display text-2xl sm:text-3xl font-semibold text-[#0F1F3A]">
+            <div className="flex items-center gap-3">
+              <span className="h-11 w-11 rounded-full overflow-hidden border border-[#C9A35B]/75 bg-[#0F1F3A] shrink-0 block">
+                <img
+                  src={BOOK_IMAGES.brandLogo.src}
+                  alt={BOOK_IMAGES.brandLogo.alt}
+                  className="h-full w-full object-cover scale-[1.42]"
+                />
+              </span>
+              <p className="font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[#8F6D2E]">
+                {isHi ? 'प्रकाशक और दृष्टिकोण' : 'Published by DogsHub India'}
+              </p>
+            </div>
+            <h2 className="mt-3 font-display text-2xl sm:text-3xl font-semibold text-[#0F1F3A]">
               {isHi
                 ? 'मानवीय, विज्ञान-आधारित और भारतीय घरों के लिए तैयार'
                 : 'Humane, Force-Free Guidance Written for Everyday Families'}

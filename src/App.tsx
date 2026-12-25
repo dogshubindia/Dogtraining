@@ -11,6 +11,7 @@ import {
   RESOURCE_TEMPLATES,
 } from './data/bookAssembly';
 import { AuthorProfile, BookView, ResourceTemplate } from './data/types';
+import { BOOK_IMAGES } from './data/images';
 import { AppLang, HINDI_BOOK_META, UI_LABELS } from './data/hindiI18n';
 import { buildBookPageMap, buildIndexEntries } from './utils/bookLogic';
 import { FrontMatterView } from './components/CoverAndFrontMatter';
@@ -228,13 +229,22 @@ export default function App() {
       {/* Strict 3-Zone Top Bar Contract */}
       <header className="no-print sticky top-0 z-40 border-b border-[#DDD1B8] bg-[#FDFBF7]/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 lg:gap-8 px-4 py-3.5 sm:px-6 lg:px-8">
-          {/* Zone 1: Single text element wordmark */}
+          {/* Zone 1: Brand emblem + crisp single-line wordmark */}
           <button
             type="button"
             onClick={() => navigate('cover')}
-            className="font-display text-lg sm:text-2xl font-bold tracking-tight text-[#0F1F3A] whitespace-nowrap shrink-0 cursor-pointer"
+            className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 cursor-pointer group"
           >
-            {lang === 'hi' ? HINDI_BOOK_META.brandShort : 'Dog Mastery Guide'}
+            <span className="h-9 w-9 sm:h-10 sm:w-10 rounded-full overflow-hidden border border-[#C9A35B]/75 bg-[#0F1F3A] shrink-0 block">
+              <img
+                src={BOOK_IMAGES.brandLogo.src}
+                alt={BOOK_IMAGES.brandLogo.alt}
+                className="h-full w-full object-cover scale-[1.42]"
+              />
+            </span>
+            <span className="font-display text-lg sm:text-2xl font-bold tracking-tight text-[#0F1F3A] group-hover:text-[#182D50] transition-colors">
+              {lang === 'hi' ? HINDI_BOOK_META.brandShort : 'Dog Mastery Guide'}
+            </span>
           </button>
 
           {/* Zone 2: 5 clean single-line text nav links */}
@@ -440,9 +450,18 @@ export default function App() {
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             <div className="sm:col-span-2 lg:col-span-1">
-              <p className="font-display text-xl font-bold text-[#0F1F3A]">
-                {lang === 'hi' ? HINDI_BOOK_META.brandShort : 'Dog Mastery Guide'}
-              </p>
+              <div className="flex items-center gap-3">
+                <span className="h-11 w-11 rounded-full overflow-hidden border border-[#C9A35B]/75 bg-[#0F1F3A] shrink-0 block">
+                  <img
+                    src={BOOK_IMAGES.brandLogo.src}
+                    alt={BOOK_IMAGES.brandLogo.alt}
+                    className="h-full w-full object-cover scale-[1.42]"
+                  />
+                </span>
+                <p className="font-display text-xl font-bold text-[#0F1F3A] leading-tight">
+                  {lang === 'hi' ? HINDI_BOOK_META.brandShort : 'Dog Mastery Guide'}
+                </p>
+              </div>
               <p className="mt-2 font-serif text-xs leading-relaxed text-[#5B6678]">
                 {lang === 'hi'
                   ? 'DogsHub India द्वारा प्रकाशित मानवीय, विज्ञान-आधारित डॉग प्रशिक्षण, स्वास्थ्य एवं देखभाल मार्गदर्शिका।'
