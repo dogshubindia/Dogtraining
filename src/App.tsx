@@ -14,8 +14,9 @@ import { AuthorProfile, BookView, ResourceTemplate } from './data/types';
 import { AppLang, HINDI_BOOK_META, UI_LABELS } from './data/hindiI18n';
 import { buildBookPageMap, buildIndexEntries } from './utils/bookLogic';
 import { FrontMatterView } from './components/CoverAndFrontMatter';
-import { EditionPlan, SalesLandingView } from './components/SalesLandingView';
-import { CheckoutModal } from './components/CheckoutModal';
+import { EditionPlan, getCompletePlan, SalesLandingView } from './components/SalesLandingView';
+import { CheckoutModal, VerifiedBuyerSession } from './components/CheckoutModal';
+import { PaidContentGate } from './components/PaidContentGate';
 import { LegalDocType, LegalModal } from './components/LegalModal';
 import { TableOfContents } from './components/TableOfContents';
 import { ChapterReader } from './components/ChapterReader';
@@ -91,7 +92,11 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<EditionPlan | null>(null);
+  const [checkoutTab, setCheckoutTab] = useState<'pay' | 'unlock'>('pay');
   const [legalDoc, setLegalDoc] = useState<LegalDocType | null>(null);
+  // Server-verified access token kept strictly in JS/React memory (never localStorage)
+  const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [verifiedBuyer, setVerifiedBuyer] = useState<VerifiedBuyerSession | null>(null);
 
   useEffect(() => {
     document.documentElement.lang = state.lang;
@@ -194,6 +199,28 @@ export default function App() {
     { label: ui.nav.tools, target: 'tools' },
   ];
 
+  const isUnlocked = Boolean(accessToken && verifiedBuyer);
+  const completePlan = getCompletePlan(lang, pageMap.totalPages);
+
+  const openCheckout = (tab: 'pay' | 'unlock' = 'pay', planOverride?: EditionPlan) => {
+    setCheckoutTab(tab);
+    setSelectedPlan(planOverride ?? completePlan);
+  };
+
+  const viewSectionLabels: Record<BookView, string> = {
+    cover: '',
+    'front-matter': lang === 'hi' ? 'भूमिका एवं अस्वीकरण' : 'Front Matter & Disclaimer',
+    toc: ui.nav.contents,
+    chapter: ui.nav.read,
+    breeds: ui.nav.breeds,
+    resources: ui.nav.resources,
+    tools: ui.nav.tools,
+    references: ui.footer.references,
+    glossary: ui.footer.glossary,
+    index: ui.footer.index,
+    author: lang === 'hi' ? 'संपादन पैनल' : 'Publisher Panel',
+  };
+
   const progressPct = Math.round((state.completedIds.length / ALL_CHAPTERS.length) * 100);
 
   return (
@@ -243,10 +270,14 @@ export default function App() {
             </button>
             <button
               type="button"
-              onClick={() => setExportOpen(true)}
+              onClick={() => (isUnlocked ? setExportOpen(true) : openCheckout('pay'))}
               className="bg-[#0F1F3A] px-3 sm:px-4 py-2 font-sans text-xs font-medium text-[#FDFBF7] transition-colors hover:bg-[#182D50] whitespace-nowrap shrink-0 cursor-pointer"
             >
-              {ui.nav.exportPdf}
+              {isUnlocked
+                ? ui.nav.exportPdf
+                : lang === 'hi'
+                  ? 'खरीदें — ₹199'
+                  : 'Buy Now — ₹199'}
             </button>
             <button
               type="button"
@@ -303,11 +334,22 @@ export default function App() {
             onOpenBreeds={() => navigate('breeds')}
             onOpenResources={() => navigate('resources')}
             onOpenFrontMatter={() => navigate('front-matter')}
-            onSelectEdition={(plan) => setSelectedPlan(plan)}
+            onSelectEdition={(plan) => openCheckout('pay', plan)}
           />
         )}
 
-        {view === 'front-matter' && (
+        {view !== 'cover' && !isUnlocked && (
+          <PaidContentGate
+            lang={lang}
+            sectionLabel={viewSectionLabels[view]}
+            totalPages={pageMap.totalPages}
+            onBuyNow={() => openCheckout('pay')}
+            onEnterCode={() => openCheckout('unlock')}
+            onBackHome={() => navigate('cover')}
+          />
+        )}
+
+        {isUnlocked && view === 'front-matter' && (
           <FrontMatterView
             lang={lang}
             author={state.author}
@@ -317,7 +359,7 @@ export default function App() {
           />
         )}
 
-        {view === 'toc' && (
+        {isUnlocked && view === 'toc' && (
           <TableOfContents
             lang={lang}
             parts={BOOK_PARTS}
@@ -331,29 +373,38 @@ export default function App() {
           />
         )}
 
-        {view === 'chapter' && (
-          <ChapterReader
-            lang={lang}
-            part={activePart}
-            chapter={activeChapter}
-            pageNumber={pageMap.chapterPageLookup[activeChapter.id] ?? 1}
-            totalPages={pageMap.totalPages}
-            prevChapter={prevChapter}
-            nextChapter={nextChapter}
-            references={REFERENCES}
-            author={state.author}
-            isCompleted={state.completedIds.includes(activeChapter.id)}
-            isBookmarked={state.bookmarkedIds.includes(activeChapter.id)}
-            onToggleComplete={toggleComplete}
-            onToggleBookmark={toggleBookmark}
-            onNavigateChapter={openChapter}
-            onOpenToc={() => navigate('toc')}
-          />
+        {isUnlocked && view === 'chapter' && (
+          <div className="select-none">
+            {verifiedBuyer && (
+              <div className="border-b border-[#DDD1B8] bg-[#0F1F3A] px-4 py-2 text-center font-sans text-[11px] text-[#E6D3A8]">
+                {lang === 'hi' ? 'लाइसेंस प्राप्त पाठक:' : 'Licensed to:'}{' '}
+                <span className="font-semibold text-white">{verifiedBuyer.buyerEmail}</span> ·{' '}
+                {verifiedBuyer.orderId}
+              </div>
+            )}
+            <ChapterReader
+              lang={lang}
+              part={activePart}
+              chapter={activeChapter}
+              pageNumber={pageMap.chapterPageLookup[activeChapter.id] ?? 1}
+              totalPages={pageMap.totalPages}
+              prevChapter={prevChapter}
+              nextChapter={nextChapter}
+              references={REFERENCES}
+              author={state.author}
+              isCompleted={state.completedIds.includes(activeChapter.id)}
+              isBookmarked={state.bookmarkedIds.includes(activeChapter.id)}
+              onToggleComplete={toggleComplete}
+              onToggleBookmark={toggleBookmark}
+              onNavigateChapter={openChapter}
+              onOpenToc={() => navigate('toc')}
+            />
+          </div>
         )}
 
-        {view === 'breeds' && <BreedsExplorer lang={lang} breeds={BREED_PROFILES} />}
+        {isUnlocked && view === 'breeds' && <BreedsExplorer lang={lang} breeds={BREED_PROFILES} />}
 
-        {view === 'resources' && (
+        {isUnlocked && view === 'resources' && (
           <ResourcesView
             lang={lang}
             templates={RESOURCE_TEMPLATES}
@@ -366,15 +417,17 @@ export default function App() {
           />
         )}
 
-        {view === 'tools' && <ToolsView lang={lang} />}
+        {isUnlocked && view === 'tools' && <ToolsView lang={lang} />}
 
-        {view === 'references' && <ReferencesView references={REFERENCES} />}
+        {isUnlocked && view === 'references' && <ReferencesView references={REFERENCES} />}
 
-        {view === 'glossary' && <GlossaryView terms={GLOSSARY_TERMS} />}
+        {isUnlocked && view === 'glossary' && <GlossaryView terms={GLOSSARY_TERMS} />}
 
-        {view === 'index' && <IndexView entries={indexEntries} onSelectChapter={openChapter} />}
+        {isUnlocked && view === 'index' && (
+          <IndexView entries={indexEntries} onSelectChapter={openChapter} />
+        )}
 
-        {view === 'author' && (
+        {isUnlocked && view === 'author' && (
           <AuthorEditorView
             author={state.author}
             onSave={(nextAuthor) => setState((prev) => ({ ...prev, author: nextAuthor }))}
@@ -409,7 +462,16 @@ export default function App() {
               </p>
               <ul className="mt-3 space-y-2 font-sans text-xs text-[#5B6678]">
                 <li>
-                  <button type="button" onClick={() => navigate('author')} className="hover:text-[#0F1F3A] cursor-pointer">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigate('cover');
+                      setTimeout(() => {
+                        document.getElementById('about-publisher')?.scrollIntoView({ behavior: 'smooth' });
+                      }, 80);
+                    }}
+                    className="hover:text-[#0F1F3A] cursor-pointer"
+                  >
                     {lang === 'hi' ? 'हमारे बारे में (About)' : 'About'}
                   </button>
                 </li>
@@ -493,15 +555,23 @@ export default function App() {
       <ExportModal
         open={exportOpen}
         lang={lang}
-        author={state.author}
         totalPages={pageMap.totalPages}
+        accessToken={accessToken}
+        onRequirePurchase={() => openCheckout('pay')}
         onClose={() => setExportOpen(false)}
       />
 
       <CheckoutModal
         plan={selectedPlan}
+        initialTab={checkoutTab}
         lang={lang}
         author={state.author}
+        accessToken={accessToken}
+        verifiedBuyer={verifiedBuyer}
+        onUnlocked={(token, buyer) => {
+          setAccessToken(token);
+          setVerifiedBuyer(buyer);
+        }}
         onClose={() => setSelectedPlan(null)}
         onStartReading={() => openChapter(activeChapter.id)}
       />

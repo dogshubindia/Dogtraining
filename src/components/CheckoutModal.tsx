@@ -1,81 +1,170 @@
 import { FormEvent, useEffect, useState } from 'react';
-import { CheckCircle2, Download, Loader2, X } from 'lucide-react';
+import { CheckCircle2, Download, KeyRound, Loader2, Lock, ShieldCheck, X } from 'lucide-react';
 import { AuthorProfile } from '../data/types';
 import { PDF_FILENAME } from '../data/bookAssembly';
 import { AppLang, HINDI_BOOK_META } from '../data/hindiI18n';
 import { EditionPlan } from './SalesLandingView';
 
+export interface VerifiedBuyerSession {
+  orderId: string;
+  buyerName: string;
+  buyerEmail: string;
+  priceInr: number;
+  expiresAt: number;
+}
+
+interface PaymentConfig {
+  priceInr: number;
+  pricePaise: number;
+  currency: string;
+  razorpayEnabled: boolean;
+  razorpayKeyId: string | null;
+  accessCodeEnabled: boolean;
+}
+
+interface RazorpayResponse {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+}
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => { open: () => void };
+  }
+}
+
 interface CheckoutModalProps {
   plan: EditionPlan | null;
+  initialTab?: 'pay' | 'unlock';
   lang: AppLang;
   author: AuthorProfile;
+  accessToken: string | null;
+  verifiedBuyer: VerifiedBuyerSession | null;
+  onUnlocked: (token: string, buyer: VerifiedBuyerSession) => void;
   onClose: () => void;
   onStartReading: () => void;
 }
 
-interface OrderReceipt {
-  orderId: string;
-  name: string;
-  email: string;
-  phone: string;
-  planId: EditionPlan['id'];
-  planName: string;
-  priceInr: number;
+function loadRazorpayScript(): Promise<boolean> {
+  if (typeof window !== 'undefined' && window.Razorpay) {
+    return Promise.resolve(true);
+  }
+  return new Promise((resolve) => {
+    const existing = document.querySelector('script[data-razorpay="true"]');
+    if (existing) {
+      existing.addEventListener('load', () => resolve(Boolean(window.Razorpay)));
+      existing.addEventListener('error', () => resolve(false));
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.dataset.razorpay = 'true';
+    script.onload = () => resolve(Boolean(window.Razorpay));
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
 }
 
-export function CheckoutModal({ plan, lang, author, onClose, onStartReading }: CheckoutModalProps) {
+export function CheckoutModal({
+  plan,
+  initialTab = 'pay',
+  lang,
+  author,
+  accessToken,
+  verifiedBuyer,
+  onUnlocked,
+  onClose,
+  onStartReading,
+}: CheckoutModalProps) {
   const isHi = lang === 'hi';
+  const [tab, setTab] = useState<'pay' | 'unlock'>(initialTab);
+  const [config, setConfig] = useState<PaymentConfig | null>(null);
+  const [loadingConfig, setLoadingConfig] = useState(false);
+
+  // Payment form state
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [formError, setFormError] = useState<string | null>(null);
-  const [receipt, setReceipt] = useState<OrderReceipt | null>(null);
+
+  // Restore / access code state
+  const [restoreOrderId, setRestoreOrderId] = useState('');
+  const [restoreEmail, setRestoreEmail] = useState('');
+  const [accessCode, setAccessCode] = useState('');
+
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [downloadingLang, setDownloadingLang] = useState<AppLang | null>(null);
   const [downloadNote, setDownloadNote] = useState<string | null>(null);
 
   useEffect(() => {
     if (!plan) return;
-    setFormError(null);
+    setTab(initialTab);
+    setErrorMsg(null);
     setDownloadNote(null);
-    setReceipt(null);
+    setLoadingConfig(true);
+    fetch('/api/payment/config')
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error('no-backend'))))
+      .then((data: PaymentConfig) => setConfig(data))
+      .catch(() =>
+        setConfig({
+          priceInr: 199,
+          pricePaise: 19900,
+          currency: 'INR',
+          razorpayEnabled: false,
+          razorpayKeyId: null,
+          accessCodeEnabled: false,
+        })
+      )
+      .finally(() => setLoadingConfig(false));
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [plan, onClose]);
+  }, [plan, initialTab, onClose]);
 
   if (!plan) return null;
 
-  const triggerFileDownload = async (targetLang: AppLang) => {
+  const triggerProtectedDownload = async (targetLang: AppLang) => {
+    if (!accessToken) {
+      setErrorMsg(
+        isHi
+          ? 'डाउनलोड के लिए सत्यापित भुगतान आवश्यक है।'
+          : 'Verified payment is required before downloading.'
+      );
+      return;
+    }
     setDownloadingLang(targetLang);
     setDownloadNote(null);
+    setErrorMsg(null);
     const filename = targetLang === 'hi' ? HINDI_BOOK_META.pdfFilename : PDF_FILENAME;
+
     try {
-      let blob: Blob | null = null;
-      try {
-        const res = await fetch('/api/export-pdf', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ author, lang: targetLang }),
-        });
-        const contentType = res.headers.get('content-type') || '';
-        if (res.ok && contentType.includes('application/pdf')) {
-          blob = await res.blob();
-        }
-      } catch {
-        // Static hosting fallback below
+      const res = await fetch('/api/export-pdf', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({ lang: targetLang }),
+      });
+
+      if (res.status === 401) {
+        throw new Error(
+          isHi
+            ? 'आपका सत्यापित सत्र समाप्त हो गया है — कृपया ऑर्डर ID से फिर अनलॉक करें।'
+            : 'Your verified session expired—please unlock again using your Order ID.'
+        );
+      }
+      const contentType = res.headers.get('content-type') || '';
+      if (!res.ok || !contentType.includes('application/pdf')) {
+        throw new Error(isHi ? 'PDF डाउनलोड उपलब्ध नहीं हो पाया।' : 'Unable to download PDF right now.');
       }
 
-      if (!blob) {
-        const staticRes = await fetch(`./downloads/${filename}`);
-        const staticType = staticRes.headers.get('content-type') || '';
-        if (!staticRes.ok || staticType.includes('text/html')) {
-          throw new Error('Could not locate PDF file.');
-        }
-        blob = await staticRes.blob();
-      }
-
+      const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -84,58 +173,178 @@ export function CheckoutModal({ plan, lang, author, onClose, onStartReading }: C
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
-      setDownloadNote(
-        isHi ? `डाउनलोड शुरू हुआ: ${filename}` : `Download started: ${filename}`
-      );
-    } catch {
-      setDownloadNote(
-        isHi
-          ? 'PDF डाउनलोड अभी उपलब्ध नहीं हो पाया — कृपया ऊपर दिए गए PDF निर्यात बटन से प्रयास करें।'
-          : 'PDF download is unavailable right now — please try again via Export PDF.'
+      setDownloadNote(isHi ? `डाउनलोड शुरू हुआ: ${filename}` : `Download started: ${filename}`);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : isHi
+            ? 'डाउनलोड शुरू नहीं हो सका।'
+            : 'Could not start protected download.'
       );
     } finally {
       setDownloadingLang(null);
     }
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handlePaySubmit = async (e: FormEvent) => {
     e.preventDefault();
     const trimmedName = name.trim();
-    const trimmedEmail = email.trim();
+    const trimmedEmail = email.trim().toLowerCase();
     if (trimmedName.length < 2) {
-      setFormError(isHi ? 'कृपया अपना पूरा नाम लिखें।' : 'Please enter your full name.');
+      setErrorMsg(isHi ? 'कृपया अपना पूरा नाम लिखें।' : 'Please enter your full name.');
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-      setFormError(isHi ? 'कृपया सही ईमेल पता दर्ज करें।' : 'Please enter a valid email address.');
+      setErrorMsg(isHi ? 'कृपया सही ईमेल पता दर्ज करें।' : 'Please enter a valid email address.');
       return;
     }
-    setFormError(null);
-    const orderId = `DMG-${Math.floor(100000 + Math.random() * 900000)}`;
-    const newReceipt: OrderReceipt = {
-      orderId,
-      name: trimmedName,
-      email: trimmedEmail,
-      phone: phone.trim(),
-      planId: plan.id,
-      planName: plan.name,
-      priceInr: plan.priceInr,
-    };
-    setReceipt(newReceipt);
+    setErrorMsg(null);
+    setSubmitting(true);
+
     try {
-      const existing = JSON.parse(localStorage.getItem('dog-mastery-orders-v1') || '[]');
-      localStorage.setItem('dog-mastery-orders-v1', JSON.stringify([newReceipt, ...existing].slice(0, 10)));
-    } catch {
-      // Ignore storage failures
+      const orderRes = await fetch('/api/payment/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: trimmedName, email: trimmedEmail, phone: phone.trim() }),
+      });
+      const orderData = await orderRes.json();
+      if (!orderRes.ok) {
+        throw new Error(
+          orderData.error ||
+            (isHi ? 'भुगतान शुरू नहीं हो पाया।' : 'Could not initiate verified payment.')
+        );
+      }
+
+      const loaded = await loadRazorpayScript();
+      if (!loaded || !window.Razorpay) {
+        throw new Error(
+          isHi
+            ? 'Razorpay पेमेंट विंडो लोड नहीं हो सकी। इंटरनेट जांचकर दोबारा प्रयास करें।'
+            : 'Could not load Razorpay Checkout. Check your connection and try again.'
+        );
+      }
+
+      const rzp = new window.Razorpay({
+        key: orderData.keyId,
+        amount: orderData.amount,
+        currency: orderData.currency,
+        order_id: orderData.razorpayOrderId,
+        name: author.name || 'DogsHub India',
+        description: 'Complete Dog Mastery Guide (EN + HI A4 PDF)',
+        prefill: {
+          name: trimmedName,
+          email: trimmedEmail,
+          contact: phone.trim(),
+        },
+        theme: { color: '#0F1F3A' },
+        handler: async (rzResp: RazorpayResponse) => {
+          setSubmitting(true);
+          setErrorMsg(null);
+          try {
+            const verifyRes = await fetch('/api/payment/verify', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                ...rzResp,
+                name: trimmedName,
+                email: trimmedEmail,
+                phone: phone.trim(),
+              }),
+            });
+            const verifyData = await verifyRes.json();
+            if (!verifyRes.ok || !verifyData.verified || !verifyData.accessToken) {
+              throw new Error(
+                verifyData.error ||
+                  (isHi ? 'भुगतान सत्यापन विफल रहा।' : 'Payment verification failed.')
+              );
+            }
+            onUnlocked(verifyData.accessToken, verifyData.order);
+          } catch (verifyErr) {
+            setErrorMsg(
+              verifyErr instanceof Error
+                ? verifyErr.message
+                : isHi
+                  ? 'भुगतान सत्यापित नहीं हो पाया।'
+                  : 'Payment could not be verified.'
+            );
+          } finally {
+            setSubmitting(false);
+          }
+        },
+        modal: {
+          ondismiss: () => setSubmitting(false),
+        },
+      });
+      rzp.open();
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : isHi
+            ? 'पेमेंट प्रक्रिया अभी उपलब्ध नहीं है।'
+            : 'Payment checkout is currently unavailable.'
+      );
+      setSubmitting(false);
     }
   };
 
-  const includesHindi = true;
-  const includesEnglish = true;
+  const handleRestoreOrder = async (e: FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/payment/restore', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ orderId: restoreOrderId.trim(), email: restoreEmail.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.verified || !data.accessToken) {
+        throw new Error(
+          data.error ||
+            (isHi ? 'यह ऑर्डर ID या ईमेल सत्यापित नहीं मिला।' : 'No verified paid order matched.')
+        );
+      }
+      onUnlocked(data.accessToken, data.order);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : isHi
+            ? 'सत्यापन विफल रहा।'
+            : 'Order verification failed.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleVerifyAccessCode = async (e: FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/access/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: accessCode.trim(), email: restoreEmail.trim() || author.email }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.verified || !data.accessToken) {
+        throw new Error(data.error || (isHi ? 'अमान्य एक्सेस कोड।' : 'Invalid access code.'));
+      }
+      onUnlocked(data.accessToken, data.order);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : isHi ? 'कोड अमान्य है।' : 'Invalid code.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A1529]/65 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A1529]/70 p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="checkout-dialog-title"
@@ -143,20 +352,24 @@ export function CheckoutModal({ plan, lang, author, onClose, onStartReading }: C
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-lg border border-[#DDD1B8] bg-[#FDFBF7] shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div className="w-full max-w-lg border border-[#DDD1B8] bg-[#FDFBF7] shadow-2xl max-h-[92vh] overflow-y-auto">
         <div className="flex items-start justify-between gap-4 border-b border-[#EDE5D4] bg-[#0F1F3A] px-6 py-5 text-white">
           <div>
             <p className="font-sans text-[11px] font-semibold tracking-[0.14em] uppercase text-[#E6D3A8]">
-              {receipt
+              {verifiedBuyer
                 ? isHi
-                  ? 'ऑर्डर पुष्टि'
-                  : 'Order Confirmed'
+                  ? 'सत्यापित एक्सेस सक्रिय'
+                  : 'Verified Access Active'
                 : isHi
-                  ? 'संपूर्ण डिजिटल संस्करण'
-                  : 'Complete Digital Edition'}
+                  ? 'सुरक्षित ₹199 चेकआउट'
+                  : 'Secure ₹199 Checkout'}
             </p>
             <h2 id="checkout-dialog-title" className="mt-1 font-display text-2xl font-semibold">
-              {receipt ? (isHi ? 'आपकी दोनों PDF तैयार हैं' : 'Both PDFs Are Ready') : plan.name}
+              {verifiedBuyer
+                ? isHi
+                  ? 'आपकी दोनों PDF तैयार हैं'
+                  : 'Both PDFs Are Unlocked'
+                : plan.name}
             </h2>
           </div>
           <button
@@ -170,137 +383,59 @@ export function CheckoutModal({ plan, lang, author, onClose, onStartReading }: C
         </div>
 
         <div className="p-6">
-          {!receipt ? (
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="flex items-baseline justify-between border-b border-[#EDE5D4] pb-4">
-                <div>
-                  <p className="font-sans text-xs text-[#5B6678]">{plan.formatLine}</p>
-                  <p className="mt-0.5 font-serif text-sm text-[#354052]">{plan.tagline}</p>
-                </div>
-                <p className="font-display text-3xl font-semibold text-[#0F1F3A] tabular-nums shrink-0 pl-4">
-                  ₹{plan.priceInr}
-                </p>
-              </div>
-
-              <div>
-                <label htmlFor="buyer-name" className="block font-sans text-xs font-semibold text-[#0F1F3A]">
-                  {isHi ? 'पूरा नाम' : 'Full Name'}
-                </label>
-                <input
-                  id="buyer-name"
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder={isHi ? 'जैसे: राहुल शर्मा' : 'e.g. Rahul Sharma'}
-                  className="mt-1.5 w-full border border-[#DDD1B8] bg-white px-3.5 py-2.5 font-sans text-sm text-[#1C2331] focus:border-[#0F1F3A] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="buyer-email" className="block font-sans text-xs font-semibold text-[#0F1F3A]">
-                  {isHi ? 'ईमेल पता (ऑर्डर रसीद के लिए)' : 'Email Address (for order receipt)'}
-                </label>
-                <input
-                  id="buyer-email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@example.com"
-                  className="mt-1.5 w-full border border-[#DDD1B8] bg-white px-3.5 py-2.5 font-sans text-sm text-[#1C2331] focus:border-[#0F1F3A] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="buyer-phone" className="block font-sans text-xs font-semibold text-[#0F1F3A]">
-                  {isHi ? 'मोबाइल / WhatsApp (वैकल्पिक)' : 'Phone / WhatsApp (optional)'}
-                </label>
-                <input
-                  id="buyer-phone"
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+91 98XXXXXXXX"
-                  className="mt-1.5 w-full border border-[#DDD1B8] bg-white px-3.5 py-2.5 font-sans text-sm text-[#1C2331] focus:border-[#0F1F3A] focus:outline-none"
-                />
-              </div>
-
-              {formError && (
-                <p className="border border-[#8E2F2F]/40 bg-[#8E2F2F]/5 px-3 py-2 font-sans text-xs text-[#8E2F2F]">
-                  {formError}
-                </p>
-              )}
-
-              <p className="border border-[#E6D3A8] bg-white px-3.5 py-2.5 font-sans text-xs leading-relaxed text-[#5B6678]">
-                {isHi
-                  ? 'ऑनलाइन UPI / Razorpay भुगतान अभी सेटअप नहीं है। आगे बढ़ने पर आपका ₹199 ऑर्डर संदर्भ सुरक्षित होकर दोनों A4 PDF (अंग्रेज़ी + हिंदी) तुरंत उपलब्ध हो जाएँगी — कोई कार्ड विवरण नहीं लिया जा रहा।'
-                  : 'Live UPI / Razorpay billing is not connected yet. Continuing saves your ₹199 order reference and unlocks both A4 PDFs (English + Hindi) immediately—no card details are requested or charged.'}
-              </p>
-
-              <button
-                type="submit"
-                className="w-full bg-[#0F1F3A] px-5 py-3 font-sans text-sm font-semibold text-[#FDFBF7] hover:bg-[#182D50] cursor-pointer"
-              >
-                {isHi ? `ऑर्डर पुष्टि करें — ₹${plan.priceInr}` : `Confirm Order — ₹${plan.priceInr}`}
-              </button>
-            </form>
-          ) : (
+          {verifiedBuyer && accessToken ? (
             <div className="space-y-4">
               <div className="flex items-start gap-3 border border-[#1F5C44]/30 bg-white p-4">
                 <CheckCircle2 className="h-5 w-5 shrink-0 text-[#1F5C44] mt-0.5" aria-hidden="true" />
                 <div className="font-sans text-xs leading-relaxed text-[#354052]">
                   <p className="font-semibold text-[#0F1F3A]">
-                    {isHi ? 'ऑर्डर संदर्भ संख्या' : 'Order Reference'}:{' '}
-                    <span className="tabular-nums">{receipt.orderId}</span>
+                    {isHi ? 'सत्यापित ऑर्डर संदर्भ' : 'Verified Order Reference'}:{' '}
+                    <span className="tabular-nums">{verifiedBuyer.orderId}</span>
                   </p>
                   <p className="mt-1">
-                    {receipt.name} · {receipt.email}
+                    {verifiedBuyer.buyerName} · {verifiedBuyer.buyerEmail}
                   </p>
                   <p className="mt-0.5 text-[#5B6678]">
-                    {receipt.planName} · ₹{receipt.priceInr}
+                    {isHi ? 'एकमुश्त ₹199 · दोनों PDF अनलॉक' : 'Flat ₹199 · Both PDFs Unlocked'}
                   </p>
                 </div>
               </div>
 
               <div className="space-y-2.5">
-                {includesHindi && (
-                  <button
-                    type="button"
-                    disabled={downloadingLang !== null}
-                    onClick={() => triggerFileDownload('hi')}
-                    className="inline-flex w-full items-center justify-center gap-2 bg-[#0F1F3A] px-5 py-3 font-sans text-sm font-semibold text-white hover:bg-[#182D50] disabled:opacity-60 cursor-pointer"
-                  >
-                    {downloadingLang === 'hi' ? (
-                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                    ) : (
-                      <Download className="h-4 w-4" aria-hidden="true" />
-                    )}
-                    {isHi ? 'हिंदी A4 PDF डाउनलोड करें (45 पृष्ठ)' : 'Download Hindi A4 PDF (45 Pages)'}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  disabled={downloadingLang !== null}
+                  onClick={() => triggerProtectedDownload('hi')}
+                  className="inline-flex w-full items-center justify-center gap-2 bg-[#0F1F3A] px-5 py-3 font-sans text-sm font-semibold text-white hover:bg-[#182D50] disabled:opacity-60 cursor-pointer"
+                >
+                  {downloadingLang === 'hi' ? (
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  {isHi ? 'हिंदी A4 PDF डाउनलोड करें (45 पृष्ठ)' : 'Download Hindi A4 PDF (45 Pages)'}
+                </button>
 
-                {includesEnglish && (
-                  <button
-                    type="button"
-                    disabled={downloadingLang !== null}
-                    onClick={() => triggerFileDownload('en')}
-                    className={`inline-flex w-full items-center justify-center gap-2 px-5 py-3 font-sans text-sm font-semibold disabled:opacity-60 cursor-pointer ${
-                      includesHindi
-                        ? 'border border-[#0F1F3A] bg-white text-[#0F1F3A] hover:bg-[#EDE5D4]'
-                        : 'bg-[#0F1F3A] text-white hover:bg-[#182D50]'
-                    }`}
-                  >
-                    {downloadingLang === 'en' ? (
-                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                    ) : (
-                      <Download className="h-4 w-4" aria-hidden="true" />
-                    )}
-                    {isHi ? 'अंग्रेज़ी A4 PDF डाउनलोड करें (307 पृष्ठ)' : 'Download English A4 PDF (307 Pages)'}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  disabled={downloadingLang !== null}
+                  onClick={() => triggerProtectedDownload('en')}
+                  className="inline-flex w-full items-center justify-center gap-2 border border-[#0F1F3A] bg-white px-5 py-3 font-sans text-sm font-semibold text-[#0F1F3A] hover:bg-[#EDE5D4] disabled:opacity-60 cursor-pointer"
+                >
+                  {downloadingLang === 'en' ? (
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  {isHi ? 'अंग्रेज़ी A4 PDF डाउनलोड करें (307 पृष्ठ)' : 'Download English A4 PDF (307 Pages)'}
+                </button>
               </div>
 
+              {errorMsg && (
+                <p className="border border-[#8E2F2F]/40 bg-[#8E2F2F]/5 px-3 py-2 font-sans text-xs text-[#8E2F2F]">
+                  {errorMsg}
+                </p>
+              )}
               {downloadNote && (
                 <p className="font-sans text-xs text-[#1F5C44] text-center">{downloadNote}</p>
               )}
@@ -315,6 +450,217 @@ export function CheckoutModal({ plan, lang, author, onClose, onStartReading }: C
               >
                 {isHi ? 'ब्राउज़र में ई-बुक पढ़ना शुरू करें' : 'Open Interactive Web Reader'}
               </button>
+            </div>
+          ) : (
+            <div>
+              {/* Mode Switch Tabs */}
+              <div className="mb-5 grid grid-cols-2 border border-[#DDD1B8] bg-white">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTab('pay');
+                    setErrorMsg(null);
+                  }}
+                  className={`py-2.5 font-sans text-xs font-semibold cursor-pointer ${
+                    tab === 'pay' ? 'bg-[#0F1F3A] text-white' : 'text-[#5B6678] hover:text-[#0F1F3A]'
+                  }`}
+                >
+                  {isHi ? 'नया भुगतान — ₹199' : 'Pay ₹199 Now'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTab('unlock');
+                    setErrorMsg(null);
+                  }}
+                  className={`py-2.5 font-sans text-xs font-semibold cursor-pointer ${
+                    tab === 'unlock' ? 'bg-[#0F1F3A] text-white' : 'text-[#5B6678] hover:text-[#0F1F3A]'
+                  }`}
+                >
+                  {isHi ? 'ऑर्डर ID / कोड' : 'Restore / Access Code'}
+                </button>
+              </div>
+
+              {loadingConfig ? (
+                <div className="py-10 flex items-center justify-center gap-2 font-sans text-xs text-[#5B6678]">
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  {isHi ? 'सुरक्षित पेमेंट स्थिति जाँची जा रही है…' : 'Checking payment status…'}
+                </div>
+              ) : tab === 'pay' ? (
+                config?.razorpayEnabled ? (
+                  <form onSubmit={handlePaySubmit} className="space-y-4">
+                    <div className="flex items-baseline justify-between border-b border-[#EDE5D4] pb-4">
+                      <div>
+                        <p className="font-sans text-xs text-[#5B6678]">{plan.formatLine}</p>
+                        <p className="mt-0.5 font-serif text-sm text-[#354052]">{plan.tagline}</p>
+                      </div>
+                      <p className="font-display text-3xl font-semibold text-[#0F1F3A] tabular-nums shrink-0 pl-4">
+                        ₹{plan.priceInr}
+                      </p>
+                    </div>
+
+                    <div>
+                      <label htmlFor="buyer-name" className="block font-sans text-xs font-semibold text-[#0F1F3A]">
+                        {isHi ? 'पूरा नाम' : 'Full Name'}
+                      </label>
+                      <input
+                        id="buyer-name"
+                        type="text"
+                        required
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder={isHi ? 'जैसे: राहुल शर्मा' : 'e.g. Rahul Sharma'}
+                        className="mt-1.5 w-full border border-[#DDD1B8] bg-white px-3.5 py-2.5 font-sans text-sm text-[#1C2331] focus:border-[#0F1F3A] focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="buyer-email" className="block font-sans text-xs font-semibold text-[#0F1F3A]">
+                        {isHi ? 'ईमेल पता (ऑर्डर रसीद व री-डाउनलोड के लिए)' : 'Email Address (for receipt & re-download)'}
+                      </label>
+                      <input
+                        id="buyer-email"
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="you@example.com"
+                        className="mt-1.5 w-full border border-[#DDD1B8] bg-white px-3.5 py-2.5 font-sans text-sm text-[#1C2331] focus:border-[#0F1F3A] focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="buyer-phone" className="block font-sans text-xs font-semibold text-[#0F1F3A]">
+                        {isHi ? 'मोबाइल / WhatsApp (वैकल्पिक)' : 'Phone / WhatsApp (optional)'}
+                      </label>
+                      <input
+                        id="buyer-phone"
+                        type="tel"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="+91 98XXXXXXXX"
+                        className="mt-1.5 w-full border border-[#DDD1B8] bg-white px-3.5 py-2.5 font-sans text-sm text-[#1C2331] focus:border-[#0F1F3A] focus:outline-none"
+                      />
+                    </div>
+
+                    {errorMsg && (
+                      <p className="border border-[#8E2F2F]/40 bg-[#8E2F2F]/5 px-3 py-2 font-sans text-xs text-[#8E2F2F]">
+                        {errorMsg}
+                      </p>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="inline-flex w-full items-center justify-center gap-2 bg-[#0F1F3A] px-5 py-3.5 font-sans text-sm font-semibold text-[#FDFBF7] hover:bg-[#182D50] disabled:opacity-60 cursor-pointer"
+                    >
+                      {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+                      {isHi ? `Razorpay से ₹${plan.priceInr} भुगतान करें` : `Pay ₹${plan.priceInr} Securely with Razorpay`}
+                    </button>
+
+                    <div className="flex items-center justify-center gap-1.5 font-sans text-[11px] text-[#5B6678]">
+                      <ShieldCheck className="h-3.5 w-3.5 text-[#1F5C44]" aria-hidden="true" />
+                      <span>{isHi ? 'सर्वर-सत्यापित UPI / कार्ड / नेटबैंकिंग भुगतान' : 'Server-verified UPI / Card / Netbanking payment'}</span>
+                    </div>
+                  </form>
+                ) : (
+                  <div className="space-y-4">
+                    <div className="border border-[#B48A3E]/60 bg-white p-5">
+                      <div className="flex items-center gap-2 text-[#0F1F3A]">
+                        <Lock className="h-4 w-4 text-[#8F6D2E] shrink-0" aria-hidden="true" />
+                        <p className="font-sans text-sm font-semibold">
+                          {isHi ? 'PDF और रीडर पूरी तरह सुरक्षित लॉक हैं' : 'PDFs & Reader Are Strictly Locked'}
+                        </p>
+                      </div>
+                      <p className="mt-2 font-serif text-sm leading-relaxed text-[#354052]">
+                        {isHi
+                          ? 'कोई भी बिना भुगतान के PDF नहीं पढ़ या डाउनलोड कर सकता। लाइव पेमेंट चालू करने के लिए सर्वर Secrets में RAZORPAY_KEY_ID और RAZORPAY_KEY_SECRET जोड़ें। तब तक सिर्फ सत्यापित ऑर्डर ID या एक्सेस कोड से ही डाउनलोड खुलेगा।'
+                          : 'Unpaid visitors cannot read or download either PDF. To accept live UPI/Card payments for ₹199, add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in server Secrets. Until then, downloads stay strictly locked.'}
+                      </p>
+                      <p className="mt-3 font-sans text-xs text-[#5B6678]">
+                        {isHi ? 'मैनुअल सहायता / खरीद के लिए: ' : 'Support / Manual order help: '}
+                        <a
+                          href={`mailto:${author.email}`}
+                          className="text-[#0F1F3A] underline underline-offset-2 font-medium"
+                        >
+                          {author.email}
+                        </a>
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setTab('unlock')}
+                      className="inline-flex w-full items-center justify-center gap-2 border border-[#0F1F3A] bg-white px-5 py-3 font-sans text-xs font-semibold text-[#0F1F3A] hover:bg-[#EDE5D4] cursor-pointer"
+                    >
+                      <KeyRound className="h-4 w-4 text-[#8F6D2E]" aria-hidden="true" />
+                      {isHi ? 'ऑर्डर ID या एक्सेस कोड से अनलॉक करें' : 'Unlock with Verified Order ID or Access Code'}
+                    </button>
+                  </div>
+                )
+              ) : (
+                <div className="space-y-6">
+                  {/* Restore verified order */}
+                  <form onSubmit={handleRestoreOrder} className="space-y-3">
+                    <p className="font-sans text-xs font-semibold uppercase tracking-wide text-[#8F6D2E]">
+                      {isHi ? 'सत्यापित ऑर्डर पुनः खोलें' : 'Restore Verified Purchase'}
+                    </p>
+                    <input
+                      type="text"
+                      required
+                      value={restoreOrderId}
+                      onChange={(e) => setRestoreOrderId(e.target.value)}
+                      placeholder={isHi ? 'ऑर्डर ID / Razorpay Payment ID' : 'Order ID / Razorpay Payment ID'}
+                      className="w-full border border-[#DDD1B8] bg-white px-3.5 py-2.5 font-sans text-sm text-[#1C2331] focus:border-[#0F1F3A] focus:outline-none"
+                    />
+                    <input
+                      type="email"
+                      required
+                      value={restoreEmail}
+                      onChange={(e) => setRestoreEmail(e.target.value)}
+                      placeholder={isHi ? 'खरीदारी वाला ईमेल पता' : 'Purchase email address'}
+                      className="w-full border border-[#DDD1B8] bg-white px-3.5 py-2.5 font-sans text-sm text-[#1C2331] focus:border-[#0F1F3A] focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="w-full bg-[#0F1F3A] px-5 py-2.5 font-sans text-xs font-semibold text-white hover:bg-[#182D50] disabled:opacity-60 cursor-pointer"
+                    >
+                      {isHi ? 'ऑर्डर सत्यापित करें' : 'Verify & Unlock Order'}
+                    </button>
+                  </form>
+
+                  {/* Optional owner / manual-UPI access code */}
+                  {config?.accessCodeEnabled && (
+                    <form onSubmit={handleVerifyAccessCode} className="space-y-3 border-t border-[#EDE5D4] pt-5">
+                      <p className="font-sans text-xs font-semibold uppercase tracking-wide text-[#8F6D2E]">
+                        {isHi ? 'ओनर / मैनुअल एक्सेस कोड' : 'Owner / Manual Access Code'}
+                      </p>
+                      <input
+                        type="password"
+                        required
+                        value={accessCode}
+                        onChange={(e) => setAccessCode(e.target.value)}
+                        placeholder={isHi ? 'निजी एक्सेस कोड दर्ज करें' : 'Enter private access code'}
+                        className="w-full border border-[#DDD1B8] bg-white px-3.5 py-2.5 font-sans text-sm text-[#1C2331] focus:border-[#0F1F3A] focus:outline-none"
+                      />
+                      <button
+                        type="submit"
+                        disabled={submitting}
+                        className="w-full border border-[#0F1F3A] bg-white px-5 py-2.5 font-sans text-xs font-semibold text-[#0F1F3A] hover:bg-[#EDE5D4] disabled:opacity-60 cursor-pointer"
+                      >
+                        {isHi ? 'कोड से अनलॉक करें' : 'Unlock with Access Code'}
+                      </button>
+                    </form>
+                  )}
+
+                  {errorMsg && (
+                    <p className="border border-[#8E2F2F]/40 bg-[#8E2F2F]/5 px-3 py-2 font-sans text-xs text-[#8E2F2F]">
+                      {errorMsg}
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
           )}
         </div>

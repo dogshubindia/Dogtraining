@@ -362,7 +362,7 @@ export function SalesLandingView({
         faqs: [
           {
             q: 'पेमेंट कैसे होगा और क्या यह सुरक्षित है?',
-            a: 'अंतिम कीमत एकमुश्त ₹199 है — कोई ऑटो-डेबिट या सब्सक्रिप्शन नहीं। अभी लाइव UPI / Razorpay गेटवे कनेक्ट नहीं किया गया है, इसलिए ऑर्डर सबमिट करते ही बिना कार्ड विवरण लिए आपका ऑर्डर संदर्भ सेव होकर डाउनलोड उपलब्ध हो जाता है।',
+            a: 'अंतिम कीमत एकमुश्त ₹199 है — कोई सब्सक्रिप्शन या छिपा शुल्क नहीं। दोनों PDF सर्वर पर सुरक्षित लॉक हैं और केवल सत्यापित Razorpay भुगतान (UPI/कार्ड/नेटबैंकिंग) या अधिकृत एक्सेस कोड के बाद ही खुलती हैं।',
           },
           {
             q: 'PDF डाउनलोड कैसे और कब मिलेगा?',
@@ -425,7 +425,7 @@ export function SalesLandingView({
         faqs: [
           {
             q: 'How does payment work, and is it safe?',
-            a: 'The final price is a flat one-time ₹199 with zero auto-renewals or hidden fees. Live UPI / Razorpay billing is not wired yet, so confirming saves your order reference and opens both PDF downloads immediately without asking for card details.',
+            a: 'The final price is a flat one-time ₹199 with zero auto-renewals or hidden fees. Both PDFs and the full web reader are strictly locked on the server and unlock only after verified Razorpay payment (UPI/Card/Netbanking) or an authorized access code.',
           },
           {
             q: 'How do I receive the PDF download?',
