@@ -9,6 +9,7 @@ import {
   GLOSSARY_TERMS,
   REFERENCES,
   RESOURCE_TEMPLATES,
+  SUPERPROFILE_CHECKOUT_URL,
 } from './data/bookAssembly';
 import { AuthorProfile, BookView, ResourceTemplate } from './data/types';
 import { BOOK_IMAGES } from './data/images';
@@ -278,17 +279,24 @@ export default function App() {
             >
               {lang === 'en' ? 'हिंदी' : 'EN'}
             </button>
-            <button
-              type="button"
-              onClick={() => (isUnlocked ? setExportOpen(true) : openCheckout('pay'))}
-              className="bg-[#0F1F3A] px-3 sm:px-4 py-2 font-sans text-xs font-medium text-[#FDFBF7] transition-colors hover:bg-[#182D50] whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              {isUnlocked
-                ? ui.nav.exportPdf
-                : lang === 'hi'
-                  ? 'खरीदें — ₹199'
-                  : 'Buy Now — ₹199'}
-            </button>
+            {isUnlocked ? (
+              <button
+                type="button"
+                onClick={() => setExportOpen(true)}
+                className="bg-[#0F1F3A] px-3 sm:px-4 py-2 font-sans text-xs font-medium text-[#FDFBF7] transition-colors hover:bg-[#182D50] whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {ui.nav.exportPdf}
+              </button>
+            ) : (
+              <a
+                href={SUPERPROFILE_CHECKOUT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-[#0F1F3A] px-3 sm:px-4 py-2 font-sans text-xs font-medium text-[#FDFBF7] transition-colors hover:bg-[#182D50] whitespace-nowrap shrink-0"
+              >
+                {lang === 'hi' ? 'खरीदें — ₹199' : 'Buy Now — ₹199'}
+              </a>
+            )}
             <button
               type="button"
               aria-label={mobileMenuOpen ? ui.nav.closeMenu : ui.nav.openMenu}

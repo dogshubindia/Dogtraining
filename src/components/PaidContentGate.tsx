@@ -1,6 +1,7 @@
 import { KeyRound, Lock, ShieldCheck } from 'lucide-react';
 import { AppLang } from '../data/hindiI18n';
 import { BOOK_IMAGES } from '../data/images';
+import { SUPERPROFILE_CHECKOUT_URL } from '../data/bookAssembly';
 
 interface PaidContentGateProps {
   lang: AppLang;
@@ -54,13 +55,14 @@ export function PaidContentGate({
         </p>
 
         <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
-          <button
-            type="button"
-            onClick={onBuyNow}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#0F1F3A] px-7 py-3.5 font-sans text-sm font-semibold text-[#FDFBF7] hover:bg-[#182D50] cursor-pointer"
+          <a
+            href={SUPERPROFILE_CHECKOUT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#0F1F3A] px-7 py-3.5 font-sans text-sm font-semibold text-[#FDFBF7] hover:bg-[#182D50]"
           >
             {isHi ? 'अभी खरीदें — ₹199' : 'Buy Now — ₹199'}
-          </button>
+          </a>
 
           <button
             type="button"

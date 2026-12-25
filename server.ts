@@ -47,7 +47,11 @@ function getRazorpayCreds(): { keyId: string; keySecret: string } | null {
 }
 
 function getSuperProfileUrl(): string | null {
-  const raw = (process.env.SUPERPROFILE_CHECKOUT_URL || process.env.VITE_SUPERPROFILE_CHECKOUT_URL || '').trim();
+  const raw = (
+    process.env.SUPERPROFILE_CHECKOUT_URL ||
+    process.env.VITE_SUPERPROFILE_CHECKOUT_URL ||
+    'https://superprofile.bio/vp/Complete-Dog-Mastery-Guide'
+  ).trim();
   if (!raw) return null;
   try {
     const parsed = new URL(raw);

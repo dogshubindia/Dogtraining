@@ -2,7 +2,7 @@ import { FormEvent, useEffect, useState } from 'react';
 import { CheckCircle2, Download, ExternalLink, KeyRound, Loader2, ShieldCheck, X } from 'lucide-react';
 import { AuthorProfile } from '../data/types';
 import { BOOK_IMAGES } from '../data/images';
-import { PDF_FILENAME } from '../data/bookAssembly';
+import { PDF_FILENAME, SUPERPROFILE_CHECKOUT_URL } from '../data/bookAssembly';
 import { AppLang, HINDI_BOOK_META } from '../data/hindiI18n';
 import { EditionPlan } from './SalesLandingView';
 
@@ -37,9 +37,9 @@ function sanitizeHttpsUrl(raw?: string | null): string | null {
   }
 }
 
-const FALLBACK_SUPERPROFILE_URL = sanitizeHttpsUrl(
-  import.meta.env.VITE_SUPERPROFILE_CHECKOUT_URL as string | undefined
-);
+const FALLBACK_SUPERPROFILE_URL =
+  sanitizeHttpsUrl(import.meta.env.VITE_SUPERPROFILE_CHECKOUT_URL as string | undefined) ??
+  SUPERPROFILE_CHECKOUT_URL;
 
 interface RazorpayResponse {
   razorpay_order_id: string;

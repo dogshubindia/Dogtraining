@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { AuthorProfile } from '../data/types';
 import { BOOK_IMAGES } from '../data/images';
-import { BOOK_PARTS } from '../data/bookAssembly';
+import { BOOK_PARTS, SUPERPROFILE_CHECKOUT_URL } from '../data/bookAssembly';
 import { AppLang, HINDI_BOOK_META, HINDI_CHAPTER_TITLES, HINDI_PARTS, UI_LABELS } from '../data/hindiI18n';
 
 export type EditionId = 'bundle';
@@ -499,14 +499,15 @@ export function SalesLandingView({
 
               {/* Price + Buy Now Action Row */}
               <div className="mt-8 flex flex-wrap items-center gap-4">
-                <button
-                  type="button"
-                  onClick={() => onSelectEdition(plan)}
-                  className="inline-flex items-center gap-2 bg-[#C9A35B] px-7 py-3.5 font-sans text-sm font-semibold text-[#0A1529] transition-colors hover:bg-[#E6D3A8] whitespace-nowrap shrink-0 cursor-pointer"
+                <a
+                  href={SUPERPROFILE_CHECKOUT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 bg-[#C9A35B] px-7 py-3.5 font-sans text-sm font-semibold text-[#0A1529] transition-colors hover:bg-[#E6D3A8] whitespace-nowrap shrink-0"
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />
                   {copy.primaryCta}
-                </button>
+                </a>
                 <button
                   type="button"
                   onClick={() => scrollToSection('inside-pages')}
@@ -728,14 +729,15 @@ export function SalesLandingView({
                   : 'English 307-page PDF + Hindi 45-page PDF + printable tracking logs for a flat ₹199.'}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => onSelectEdition(plan)}
-              className="mt-6 inline-flex w-full items-center justify-center gap-2 bg-[#C9A35B] px-5 py-3 font-sans text-sm font-semibold text-[#0A1529] transition-colors hover:bg-[#E6D3A8] cursor-pointer"
+            <a
+              href={SUPERPROFILE_CHECKOUT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 inline-flex w-full items-center justify-center gap-2 bg-[#C9A35B] px-5 py-3 font-sans text-sm font-semibold text-[#0A1529] transition-colors hover:bg-[#E6D3A8]"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               {copy.primaryCta}
-            </button>
+            </a>
           </div>
         </div>
       </section>
@@ -1170,14 +1172,15 @@ export function SalesLandingView({
                 : `English (${totalPages}p) + Hindi (45p) both included`}
             </p>
 
-            <button
-              type="button"
-              onClick={() => onSelectEdition(plan)}
-              className="mt-7 inline-flex w-full items-center justify-center gap-2 bg-[#0F1F3A] px-6 py-4 font-sans text-sm font-semibold text-[#FDFBF7] transition-colors hover:bg-[#182D50] cursor-pointer"
+            <a
+              href={SUPERPROFILE_CHECKOUT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-7 inline-flex w-full items-center justify-center gap-2 bg-[#0F1F3A] px-6 py-4 font-sans text-sm font-semibold text-[#FDFBF7] transition-colors hover:bg-[#182D50]"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
               {plan.cta}
-            </button>
+            </a>
 
             <div className="mt-5 flex items-center justify-center gap-2 font-sans text-xs text-[#5B6678]">
               <ShieldCheck className="h-4 w-4 text-[#1F5C44] shrink-0" aria-hidden="true" />
@@ -1331,14 +1334,15 @@ export function SalesLandingView({
               </h2>
               <p className="mt-3 font-serif text-sm sm:text-base text-[#E6D3A8]">{copy.finalSub}</p>
               <div className="mt-7 flex flex-wrap items-center justify-center md:justify-start gap-4">
-                <button
-                  type="button"
-                  onClick={() => onSelectEdition(plan)}
-                  className="inline-flex items-center gap-2 bg-[#C9A35B] px-7 py-3.5 font-sans text-sm font-semibold text-[#0A1529] transition-colors hover:bg-[#E6D3A8] whitespace-nowrap cursor-pointer"
+                <a
+                  href={SUPERPROFILE_CHECKOUT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 bg-[#C9A35B] px-7 py-3.5 font-sans text-sm font-semibold text-[#0A1529] transition-colors hover:bg-[#E6D3A8] whitespace-nowrap"
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />
                   {copy.primaryCta}
-                </button>
+                </a>
               </div>
               <p className="mt-4 font-sans text-xs text-[#F7F3EA]/75">{copy.finalNote}</p>
             </div>
@@ -1362,14 +1366,15 @@ export function SalesLandingView({
           </p>
           <p className="mt-0.5 font-sans text-[10px] text-[#E6D3A8] truncate">{copy.stickyLabel}</p>
         </div>
-        <button
-          type="button"
-          onClick={() => onSelectEdition(plan)}
-          className="inline-flex items-center gap-1.5 bg-[#C9A35B] px-5 py-2 font-sans text-xs font-semibold text-[#0A1529] whitespace-nowrap shrink-0 cursor-pointer"
+        <a
+          href={SUPERPROFILE_CHECKOUT_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 bg-[#C9A35B] px-5 py-2 font-sans text-xs font-semibold text-[#0A1529] whitespace-nowrap shrink-0"
         >
           <Download className="h-3.5 w-3.5" aria-hidden="true" />
           {isHi ? 'अभी खरीदें' : 'Buy Now'}
-        </button>
+        </a>
       </div>
 
       {/* Actual Page Screenshot Lightbox */}
@@ -1411,16 +1416,15 @@ export function SalesLandingView({
             </div>
             <div className="flex items-center justify-between gap-4 px-5 py-3 bg-white border-t border-[#EDE5D4] shrink-0">
               <p className="font-serif text-xs text-[#5B6678]">{zoomedPage.caption}</p>
-              <button
-                type="button"
-                onClick={() => {
-                  setZoomedPage(null);
-                  onSelectEdition(plan);
-                }}
-                className="bg-[#0F1F3A] px-4 py-2 font-sans text-xs font-semibold text-white whitespace-nowrap shrink-0 cursor-pointer"
+              <a
+                href={SUPERPROFILE_CHECKOUT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setZoomedPage(null)}
+                className="bg-[#0F1F3A] px-4 py-2 font-sans text-xs font-semibold text-white whitespace-nowrap shrink-0"
               >
                 {copy.primaryCta}
-              </button>
+              </a>
             </div>
           </div>
         </div>
