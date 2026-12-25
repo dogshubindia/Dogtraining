@@ -21,7 +21,35 @@ const ReaderApp = lazy(() => import('./reader/ReaderApp'));
 
 const LANG_STORAGE_KEY = 'dog-mastery-guide-lang-v1';
 
+function getLangFromUrl(): AppLang | null {
+  if (typeof window === 'undefined') return null;
+  const params = new URLSearchParams(window.location.search);
+  const paramLang = (params.get('lang') || '').toLowerCase();
+  if (paramLang === 'hi' || paramLang === 'en') return paramLang;
+
+  const hash = window.location.hash.toLowerCase();
+  if (hash === '#hi' || hash === '#/hi') return 'hi';
+  if (hash === '#en' || hash === '#/en') return 'en';
+  return null;
+}
+
+function syncLangToUrl(nextLang: AppLang): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const url = new URL(window.location.href);
+    url.searchParams.set('lang', nextLang);
+    if (url.hash === '#hi' || url.hash === '#/hi' || url.hash === '#en' || url.hash === '#/en') {
+      url.hash = '';
+    }
+    window.history.replaceState(null, '', url.toString());
+  } catch {
+    // Ignore history API issues in restricted sandboxes
+  }
+}
+
 function loadInitialLang(): AppLang {
+  const fromUrl = getLangFromUrl();
+  if (fromUrl) return fromUrl;
   try {
     const saved = localStorage.getItem(LANG_STORAGE_KEY);
     if (saved === 'hi' || saved === 'en') return saved;
@@ -48,6 +76,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang;
+    syncLangToUrl(lang);
     try {
       localStorage.setItem(LANG_STORAGE_KEY, lang);
     } catch {
@@ -56,9 +85,17 @@ export default function App() {
   }, [lang]);
 
   useEffect(() => {
-    const onHashChange = () => setShowReader(isReaderHash());
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    const onUrlChange = () => {
+      setShowReader(isReaderHash());
+      const urlLang = getLangFromUrl();
+      if (urlLang) setLang(urlLang);
+    };
+    window.addEventListener('hashchange', onUrlChange);
+    window.addEventListener('popstate', onUrlChange);
+    return () => {
+      window.removeEventListener('hashchange', onUrlChange);
+      window.removeEventListener('popstate', onUrlChange);
+    };
   }, []);
 
   const toggleLang = () => setLang((prev) => (prev === 'en' ? 'hi' : 'en'));
