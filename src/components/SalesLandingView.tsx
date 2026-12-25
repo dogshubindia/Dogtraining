@@ -516,25 +516,8 @@ export function SalesLandingView({
                 </button>
               </div>
 
-              <div className="mt-6 space-y-1.5 text-xs font-sans text-[#E6D3A8]/90">
+              <div className="mt-6 text-xs font-sans text-[#E6D3A8]/90">
                 <p>{copy.trustLine}</p>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                  <button
-                    type="button"
-                    onClick={onOpenFrontMatter}
-                    className="text-[#E6D3A8] hover:text-white underline underline-offset-4 cursor-pointer"
-                  >
-                    {ui.frontMatter}
-                  </button>
-                  {completedCount > 0 && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span className="tabular-nums text-[#E6D3A8]">
-                        {ui.progress(completedCount, totalChapters)}
-                      </span>
-                    </>
-                  )}
-                </div>
               </div>
             </div>
 

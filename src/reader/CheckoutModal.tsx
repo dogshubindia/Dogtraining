@@ -4,7 +4,7 @@ import { AuthorProfile } from '../data/types';
 import { BOOK_IMAGES } from '../data/images';
 import { PDF_FILENAME, SUPERPROFILE_CHECKOUT_URL } from '../data/bookAssembly';
 import { AppLang, HINDI_BOOK_META } from '../data/hindiI18n';
-import { EditionPlan } from './SalesLandingView';
+import { EditionPlan } from '../components/SalesLandingView';
 
 export interface VerifiedBuyerSession {
   orderId: string;
