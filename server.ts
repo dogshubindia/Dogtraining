@@ -50,7 +50,7 @@ function getSuperProfileUrl(): string | null {
   const raw = (
     process.env.SUPERPROFILE_CHECKOUT_URL ||
     process.env.VITE_SUPERPROFILE_CHECKOUT_URL ||
-    'https://superprofile.bio/vp/Complete-Dog-Mastery-Guide'
+    'https://superprofile.bio/vp/Complete-Dog-Mastery-Guide?checkout=true'
   ).trim();
   if (!raw) return null;
   try {

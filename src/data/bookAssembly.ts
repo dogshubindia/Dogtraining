@@ -17,7 +17,7 @@ export const BOOK_TITLE = 'The Complete Dog Mastery Guide';
 export const BOOK_SUBTITLE =
   'A-Z Guide to Dog Training, Health, Nutrition, Grooming, Behavior, Breeds & Building a Successful Dog Business';
 export const PDF_FILENAME = 'The_Complete_Dog_Mastery_Guide_Premium_Edition.pdf';
-export const SUPERPROFILE_CHECKOUT_URL = 'https://superprofile.bio/vp/Complete-Dog-Mastery-Guide';
+export const SUPERPROFILE_CHECKOUT_URL = 'https://superprofile.bio/vp/Complete-Dog-Mastery-Guide?checkout=true';
 
 export const DEFAULT_AUTHOR_PROFILE: AuthorProfile = {
   name: 'DogsHub India',
