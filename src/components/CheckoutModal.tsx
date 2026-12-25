@@ -562,8 +562,6 @@ export function CheckoutModal({
 
                     <a
                       href={config.superprofileUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
                       className="inline-flex w-full items-center justify-center gap-2 bg-[#0F1F3A] px-5 py-3.5 font-sans text-sm font-semibold text-[#FDFBF7] transition-colors hover:bg-[#182D50]"
                     >
                       {isHi

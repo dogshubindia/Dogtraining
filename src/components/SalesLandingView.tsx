@@ -501,8 +501,6 @@ export function SalesLandingView({
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <a
                   href={SUPERPROFILE_CHECKOUT_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 bg-[#C9A35B] px-7 py-3.5 font-sans text-sm font-semibold text-[#0A1529] transition-colors hover:bg-[#E6D3A8] whitespace-nowrap shrink-0"
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />
@@ -731,8 +729,6 @@ export function SalesLandingView({
             </div>
             <a
               href={SUPERPROFILE_CHECKOUT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
               className="mt-6 inline-flex w-full items-center justify-center gap-2 bg-[#C9A35B] px-5 py-3 font-sans text-sm font-semibold text-[#0A1529] transition-colors hover:bg-[#E6D3A8]"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
@@ -1174,8 +1170,6 @@ export function SalesLandingView({
 
             <a
               href={SUPERPROFILE_CHECKOUT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
               className="mt-7 inline-flex w-full items-center justify-center gap-2 bg-[#0F1F3A] px-6 py-4 font-sans text-sm font-semibold text-[#FDFBF7] transition-colors hover:bg-[#182D50]"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
@@ -1336,8 +1330,6 @@ export function SalesLandingView({
               <div className="mt-7 flex flex-wrap items-center justify-center md:justify-start gap-4">
                 <a
                   href={SUPERPROFILE_CHECKOUT_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 bg-[#C9A35B] px-7 py-3.5 font-sans text-sm font-semibold text-[#0A1529] transition-colors hover:bg-[#E6D3A8] whitespace-nowrap"
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />
@@ -1368,8 +1360,6 @@ export function SalesLandingView({
         </div>
         <a
           href={SUPERPROFILE_CHECKOUT_URL}
-          target="_blank"
-          rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 bg-[#C9A35B] px-5 py-2 font-sans text-xs font-semibold text-[#0A1529] whitespace-nowrap shrink-0"
         >
           <Download className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1418,8 +1408,6 @@ export function SalesLandingView({
               <p className="font-serif text-xs text-[#5B6678]">{zoomedPage.caption}</p>
               <a
                 href={SUPERPROFILE_CHECKOUT_URL}
-                target="_blank"
-                rel="noopener noreferrer"
                 onClick={() => setZoomedPage(null)}
                 className="bg-[#0F1F3A] px-4 py-2 font-sans text-xs font-semibold text-white whitespace-nowrap shrink-0"
               >

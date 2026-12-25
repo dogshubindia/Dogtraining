@@ -57,8 +57,6 @@ export function PaidContentGate({
         <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
           <a
             href={SUPERPROFILE_CHECKOUT_URL}
-            target="_blank"
-            rel="noopener noreferrer"
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#0F1F3A] px-7 py-3.5 font-sans text-sm font-semibold text-[#FDFBF7] hover:bg-[#182D50]"
           >
             {isHi ? 'अभी खरीदें — ₹199' : 'Buy Now — ₹199'}
