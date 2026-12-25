@@ -8,6 +8,7 @@ import {
   ClipboardList,
   Download,
   HeartHandshake,
+  Mail,
   MessageSquareQuote,
   Printer,
   ShieldCheck,
@@ -193,6 +194,7 @@ export function SalesLandingView({
   const actualPages: PreviewPage[] = isHi
     ? [
         { src: './previews/hi-cover.png', label: 'पृष्ठ 1', title: 'मुख्य आवरण पृष्ठ', caption: 'गोल्ड फ़ॉइल बॉर्डर और वास्तविक ब्रांडिंग के साथ तैयार A4 कवर।' },
+        { src: './previews/hi-ch11-page.png', label: 'पृष्ठ 8', title: 'अध्याय 1.1 · कुत्तों को समझना', caption: 'साफ़ शीर्षक, संरचित बिंदु और पढ़ने में आसान देवनागरी लेआउट।' },
         { src: './previews/hi-part2-training.png', label: 'पृष्ठ 10', title: 'भाग 2 · संपूर्ण डॉग ट्रेनिंग', caption: 'हर भाग के लिए अलग संपादकीय फ़ोटो और स्पष्ट विषय परिचय।' },
         { src: './previews/hi-ch21-training.png', label: 'पृष्ठ 11', title: 'अध्याय 2.1 · ट्रेनिंग के मूल सिद्धांत', caption: 'सीखने के उद्देश्य, सचित्र प्लेट और आसान देवनागरी पाठ।' },
         { src: './previews/hi-breeds-table.png', label: 'पृष्ठ 43', title: '14 नस्लों की त्वरित तुलना', caption: 'भारतीय व विदेशी नस्लों के वज़न, उम्र और ट्रेनिंग स्तर की तालिका।' },
@@ -200,10 +202,73 @@ export function SalesLandingView({
       ]
     : [
         { src: './previews/hi-cover.png', label: 'Page 1', title: 'Actual Cover Page (Hindi Ed.)', caption: 'A4 print-ready cover framed with DogsHub India edition styling.' },
+        { src: './previews/hi-ch11-page.png', label: 'Page 8', title: 'Chapter 1.1 · Understanding Dogs', caption: 'Structured bullet points, crisp hierarchy, and spacious margins.' },
         { src: './previews/hi-part2-training.png', label: 'Page 10', title: 'Part 2 Opener · Training', caption: 'Dedicated editorial photograph opening every single Part of the book.' },
         { src: './previews/hi-ch21-training.png', label: 'Page 11', title: 'Chapter 2.1 Layout', caption: 'Learning objectives box, framed photograph, and clear readable type.' },
         { src: './previews/hi-breeds-table.png', label: 'Page 43', title: '14-Breed Comparison Table', caption: 'Quick weight, lifespan, grooming, and trainability reference sheet.' },
         { src: './previews/hi-daily-checklist.png', label: 'Page 44', title: 'Printable Daily Checklist', caption: 'Clean A4 checkbox sheet ready to print straight for home routines.' },
+      ];
+
+  const topicCards = isHi
+    ? [
+        { img: BOOK_IMAGES.canineBodyLanguage, title: 'व्यवहार और बॉडी लैंग्वेज', desc: 'कान, आँख और पूँछ के संकेतों को पहले ही पहचानें।' },
+        { img: BOOK_IMAGES.vetCare, title: 'स्वास्थ्य व टीकाकरण', desc: 'नियमित जांच, वैक्सीन कैलेंडर और दर्द के शुरुआती लक्षण।' },
+        { img: BOOK_IMAGES.nutrition, title: 'संतुलित पोषण और डाइट', desc: 'सही कैलोरी, सुरक्षित भोजन और पानी के नियम।' },
+        { img: BOOK_IMAGES.grooming, title: 'ग्रूमिंग और कोट देखभाल', desc: 'ब्रशिंग, नाखून, कान सफ़ाई व बिना तनाव स्नान।' },
+        { img: BOOK_IMAGES.firstAidKit, title: 'फ़र्स्ट-एड व आपात तैयारी', desc: 'घर पर फ़र्स्ट-एड बॉक्स और कब तुरंत डॉक्टर को दिखाएँ।' },
+        { img: BOOK_IMAGES.rescueDog, title: 'रेस्क्यू व गोद लिए कुत्ते', desc: 'धैर्य, शांत माहौल और भरोसे की नई शुरुआत।' },
+        { img: BOOK_IMAGES.seniorBond, title: 'बुज़ुर्ग कुत्तों की देखभाल', desc: 'जोड़ों का आराम, नरम व्यायाम व सम्मानजनक दिनचर्या।' },
+        { img: BOOK_IMAGES.careJournal, title: 'प्रिंट करने योग्य लॉग शीट', desc: 'पूरे परिवार के लिए एक जैसा रूटीन और रिकॉर्ड।' },
+      ]
+    : [
+        { img: BOOK_IMAGES.canineBodyLanguage, title: 'Body Language & Signals', desc: 'Read subtle ear, eye, and posture cues before stress escalates.' },
+        { img: BOOK_IMAGES.vetCare, title: 'Health & Vaccinations', desc: 'Preventive checkups, shot schedules, and early pain signs.' },
+        { img: BOOK_IMAGES.nutrition, title: 'Nutrition & Feeding', desc: 'Portion sizing, safe whole foods, and clean hydration habits.' },
+        { img: BOOK_IMAGES.grooming, title: 'Grooming & Coat Care', desc: 'Calm brushing, nails, ears, and stress-free bath routines.' },
+        { img: BOOK_IMAGES.firstAidKit, title: 'First-Aid Preparedness', desc: 'Home kit essentials and red-flag signs for urgent vet visits.' },
+        { img: BOOK_IMAGES.rescueDog, title: 'Rescue & Adopted Dogs', desc: 'Patient decompression and trust-building for new rescues.' },
+        { img: BOOK_IMAGES.seniorBond, title: 'Senior Dog Comfort', desc: 'Joint-friendly mobility, mental games, and dignified care.' },
+        { img: BOOK_IMAGES.careJournal, title: 'Printable Care Logs', desc: 'Keep feeding, meds, and potty timing consistent across family.' },
+      ];
+
+  const audienceCards = isHi
+    ? [
+        { img: BOOK_IMAGES.puppy, title: 'पहली बार पपी लाने वाले', desc: 'पॉटी लॉग, टीथिंग में काटना रोकना, नींद और पहले 8 हफ़्तों की पूरी तैयारी।' },
+        { img: BOOK_IMAGES.behaviorCalm, title: 'घर के व्यस्त डॉग ओनर्स', desc: 'भौंकना, लीश खींचना और मेहमानों पर कूदना शांत करने की रोज़ाना आदतें।' },
+        { img: BOOK_IMAGES.indianBreeds, title: 'भारतीय व रेस्क्यू नस्लें', desc: 'इंडी, राजपलायम, मुधोल हाउंड और भारतीय मौसम के अनुसार देखभाल।' },
+        { img: BOOK_IMAGES.dogBusiness, title: 'ट्रेनर व पेट उद्यमी', desc: 'भाग 10 में सेवा मूल्य निर्धारण, ग्राहक विश्वास और नैतिक बिज़नेस मॉडल।' },
+      ]
+    : [
+        { img: BOOK_IMAGES.puppy, title: 'First-Time Puppy Parents', desc: 'Day-one setup, potty schedules, biting swaps, and safe socialization.' },
+        { img: BOOK_IMAGES.behaviorCalm, title: 'Everyday Family Owners', desc: 'Calm routines for alert barking, leash pulling, and guest greetings.' },
+        { img: BOOK_IMAGES.indianBreeds, title: 'Indian & Rescue Homes', desc: 'Dedicated guidance for Indies, Rajapalayam, Mudhol Hounds & heat care.' },
+        { img: BOOK_IMAGES.dogBusiness, title: 'Trainers & Pet Founders', desc: 'Part 10 covers pricing, ethical client trust, and unit economics.' },
+      ];
+
+  const roadmapSteps = isHi
+    ? [
+        { step: 'दिन 1–3', title: 'घर की तैयारी व समय लॉग', desc: 'फ़्लोर-लेवल ऑडिट, सुरक्षित कोना और पॉटी व भौंकने के समय को शांत ढंग से नोट करना।' },
+        { step: 'दिन 4–7', title: 'आधारभूत संकेत व ध्यान', desc: 'नाम पर प्रतिक्रिया, सही ट्रीट टाइमिंग और घर के भीतर शांत लीश का अभ्यास।' },
+        { step: 'दिन 8–14', title: 'नियमित आदतों में मजबूती', desc: 'हल्के विचलन के बीच Sit, Stay, Come और बाहर आरामदायक वॉक की शुरुआत।' },
+        { step: 'निरंतर देखभाल', title: 'स्वास्थ्य, पोषण व भरोसा', desc: 'सप्ताहिक ग्रूमिंग, टीकाकरण रिकॉर्ड, संतुलित डाइट और हर उम्र के अनुसार देखभाल।' },
+      ]
+    : [
+        { step: 'Days 1–3', title: 'Setup & Calm Observation', desc: 'Run the floor-level audit, set up rest zones, and map potty or barking triggers.' },
+        { step: 'Days 4–7', title: 'Markers & Focus Drills', desc: 'Build clean reward timing, name response, and the 100-Pace Indoor Walk.' },
+        { step: 'Days 8–14', title: 'Real-World Habits', desc: 'Layer mild distractions onto Sit, Stay, Come, and relaxed neighborhood walks.' },
+        { step: 'Ongoing', title: 'Lifelong Health & Bond', desc: 'Stay consistent with weekly grooming, balanced diet, vet checks, and senior comfort.' },
+      ];
+
+  const howItWorks = isHi
+    ? [
+        { num: '01', title: '“अभी खरीदें — ₹199” दबाएँ', desc: 'अपना नाम और ईमेल दर्ज करें — कोई अकाउंट बनाने या सब्सक्रिप्शन की झंझट नहीं।' },
+        { num: '02', title: 'दोनों PDF तुरंत सामने खुलेंगी', desc: `अंग्रेज़ी (${totalPages} पृष्ठ) और हिंदी (45 पृष्ठ) दोनों PDF के डाउनलोड बटन तुरंत मिल जाएँगे।` },
+        { num: '03', title: 'ऑफ़लाइन पढ़ें व प्रिंट करें', desc: 'मोबाइल, टैबलेट या लैपटॉप पर आजीवन रखें और चेकलिस्ट को घर पर कभी भी प्रिंट करें।' },
+      ]
+    : [
+        { num: '01', title: 'Click Buy Now — ₹199', desc: 'Enter your name and email once—no account signup or recurring subscription.' },
+        { num: '02', title: 'Instant Download Access', desc: `Both English (${totalPages}p) and Hindi (45p) PDF download buttons unlock right on screen.` },
+        { num: '03', title: 'Keep Offline & Print Anytime', desc: 'Read across phone, tablet, or laptop forever and print crisp A4 checklists at home.' },
       ];
 
   const includedCards = isHi
@@ -769,7 +834,7 @@ export function SalesLandingView({
           <span className="font-sans text-xs text-[#5B6678]">{copy.insideSub}</span>
         </div>
 
-        <div className="grid gap-5 grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+        <div className="grid gap-5 grid-cols-2 md:grid-cols-3">
           {actualPages.map((pg) => (
             <button
               key={pg.src}
@@ -866,6 +931,135 @@ export function SalesLandingView({
         </div>
       </section>
 
+      {/* NEW: COMPLETE TOPIC GALLERY (BEYOND TRAINING) */}
+      <section className="border-t border-[#EDE5D4] bg-[#FDFBF7] py-16 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[#8F6D2E]">
+              {isHi ? 'सिर्फ ट्रेनिंग से कहीं ज़्यादा' : 'Beyond Basic Commands'}
+            </p>
+            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-semibold text-[#0F1F3A] [text-wrap:balance]">
+              {isHi
+                ? 'आपके कुत्ते के पूरे जीवन की देखभाल — एक ही किताब में'
+                : 'A Complete Lifelong Manual, Not Just a Short Training Pamphlet'}
+            </h2>
+            <p className="mt-2.5 font-serif text-base text-[#5B6678]">
+              {isHi
+                ? 'हर मुख्य विषय के लिए अलग संपादकीय फ़ोटोग्राफ़, नियम और व्यावहारिक सूचियाँ।'
+                : 'Every core aspect of dog ownership is illustrated and clearly structured inside the 12 Parts.'}
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {topicCards.map((item) => (
+              <article
+                key={item.title}
+                className="flex flex-col border border-[#DDD1B8] bg-white overflow-hidden"
+              >
+                <div className="aspect-[4/3] w-full overflow-hidden bg-[#EDE5D4]">
+                  <img
+                    src={item.img.src}
+                    alt={item.img.alt}
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="p-4 flex-1">
+                  <h3 className="font-display text-lg font-semibold text-[#0F1F3A] leading-snug">
+                    {item.title}
+                  </h3>
+                  <p className="mt-1 font-serif text-xs sm:text-sm leading-relaxed text-[#5B6678]">
+                    {item.desc}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* NEW: WHO IS THIS GUIDE FOR? (4 AUDIENCE CARDS) */}
+      <section className="border-t border-[#EDE5D4] bg-white py-16 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[#8F6D2E]">
+              {isHi ? 'यह ई-बुक किसके लिए है?' : 'Who Is This Guide For?'}
+            </p>
+            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-semibold text-[#0F1F3A]">
+              {isHi
+                ? 'नए पपी पेरेंट्स से लेकर अनुभवी डॉग लवर्स तक'
+                : 'Built for Real Homes Across Every Stage of Dog Ownership'}
+            </h2>
+          </div>
+
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {audienceCards.map((item) => (
+              <div
+                key={item.title}
+                className="flex flex-col border border-[#DDD1B8] bg-[#FDFBF7] overflow-hidden"
+              >
+                <div className="aspect-[4/3] w-full overflow-hidden bg-[#EDE5D4]">
+                  <img
+                    src={item.img.src}
+                    alt={item.img.alt}
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="p-5 flex-1">
+                  <h3 className="font-display text-xl font-semibold text-[#0F1F3A] leading-snug">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 font-serif text-sm leading-relaxed text-[#5B6678]">
+                    {item.desc}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* NEW: REALISTIC 14-DAY ROUTINE ROADMAP */}
+      <section className="bg-[#0F1F3A] text-[#FDFBF7] py-16 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[#E6D3A8]">
+              {isHi ? 'ईमानदार उम्मीदें, वास्तविक प्रगति' : 'Realistic Home Progress'}
+            </p>
+            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-semibold text-white">
+              {isHi
+                ? 'आपके पहले 14 दिनों का आसान रूटीन'
+                : 'What Your First 14 Days Look Like at Home'}
+            </h2>
+            <p className="mt-2.5 font-serif text-sm sm:text-base text-[#E6D3A8]/90">
+              {isHi
+                ? 'कोई जादुई एक-रात के दावे नहीं — शांत, दोहराए जाने वाले छोटे कदम जो सच में काम करते हैं।'
+                : 'No overnight miracle promises—just calm, repeatable daily steps that steadily build lasting habits.'}
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {roadmapSteps.map((item) => (
+              <div
+                key={item.step}
+                className="border border-[#C9A35B]/35 bg-[#15284A]/80 p-6 flex flex-col"
+              >
+                <p className="font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[#E6D3A8]">
+                  {item.step}
+                </p>
+                <h3 className="mt-2 font-display text-xl font-semibold text-white leading-snug">
+                  {item.title}
+                </h3>
+                <p className="mt-2 font-serif text-sm leading-relaxed text-[#F7F3EA]/80 flex-1">
+                  {item.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* 5. WHAT'S INCLUDED CARDS */}
       <section className="border-y border-[#EDE5D4] bg-white py-16 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -899,6 +1093,33 @@ export function SalesLandingView({
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* NEW: HOW PURCHASE & DOWNLOAD WORKS (3 SIMPLE STEPS) */}
+      <section className="mx-auto max-w-5xl px-4 pt-16 sm:px-6 lg:px-8">
+        <div className="text-center max-w-xl mx-auto mb-8">
+          <p className="font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[#8F6D2E]">
+            {isHi ? 'सरल प्रक्रिया' : 'Simple 3-Step Order'}
+          </p>
+          <h2 className="mt-2 font-display text-2xl sm:text-3xl font-semibold text-[#0F1F3A]">
+            {isHi ? 'ऑर्डर और डाउनलोड कैसे काम करता है?' : 'How You Get Both PDFs in Under a Minute'}
+          </h2>
+        </div>
+        <div className="grid gap-5 md:grid-cols-3">
+          {howItWorks.map((step) => (
+            <div key={step.num} className="border border-[#DDD1B8] bg-white p-6">
+              <p className="font-display text-2xl font-semibold text-[#C9A35B] tabular-nums">
+                {step.num}
+              </p>
+              <h3 className="mt-2 font-sans text-sm font-semibold text-[#0F1F3A]">
+                {step.title}
+              </h3>
+              <p className="mt-1.5 font-serif text-sm leading-relaxed text-[#5B6678]">
+                {step.desc}
+              </p>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -971,6 +1192,44 @@ export function SalesLandingView({
                 {author.email}
               </a>
             </p>
+          </div>
+        </div>
+      </section>
+
+      {/* NEW: ABOUT THE PUBLISHER / EDITORIAL PROMISE */}
+      <section id="about-publisher" className="mx-auto max-w-5xl px-4 pb-16 sm:px-6 lg:px-8">
+        <div className="grid border border-[#DDD1B8] bg-[#FDFBF7] overflow-hidden md:grid-cols-12">
+          <div className="md:col-span-5 bg-[#EDE5D4]">
+            <img
+              src={BOOK_IMAGES.authorStudio.src}
+              alt={BOOK_IMAGES.authorStudio.alt}
+              referrerPolicy="no-referrer"
+              className="h-full w-full object-cover aspect-[4/3] md:aspect-auto"
+            />
+          </div>
+          <div className="p-7 sm:p-9 md:col-span-7 flex flex-col justify-center">
+            <p className="font-sans text-xs font-semibold tracking-[0.14em] uppercase text-[#8F6D2E]">
+              {isHi ? 'प्रकाशक और दृष्टिकोण' : 'Published by DogsHub India'}
+            </p>
+            <h2 className="mt-2 font-display text-2xl sm:text-3xl font-semibold text-[#0F1F3A]">
+              {isHi
+                ? 'मानवीय, विज्ञान-आधारित और भारतीय घरों के लिए तैयार'
+                : 'Humane, Force-Free Guidance Written for Everyday Families'}
+            </h2>
+            <p className="mt-3 font-serif text-sm sm:text-base leading-relaxed text-[#354052]">
+              {isHi
+                ? 'DogsHub India का यह संस्करण डराने-धमकाने वाली ट्रेनिंग के बजाय सकारात्मक प्रोत्साहन, नियमित दिनचर्या और भारतीय मौसम व नस्लों को ध्यान में रखकर बनाया गया है। यह एक शैक्षिक मार्गदर्शिका है और किसी भी चिकित्सीय आपात स्थिति में पशु चिकित्सक की सलाह का विकल्प नहीं है।'
+                : 'Created by DogsHub India, this guide focuses on reward-based training, realistic daily schedules, and care suited to both global and indigenous Indian breeds. It is an educational handbook and never replaces licensed veterinary advice for medical emergencies.'}
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-4">
+              <a
+                href={`mailto:${author.email}`}
+                className="inline-flex items-center gap-2 font-sans text-xs font-semibold text-[#0F1F3A] underline underline-offset-4 hover:text-[#8F6D2E]"
+              >
+                <Mail className="h-4 w-4 text-[#8F6D2E]" aria-hidden="true" />
+                {author.email}
+              </a>
+            </div>
           </div>
         </div>
       </section>
